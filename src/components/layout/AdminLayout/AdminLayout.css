@@ -1,0 +1,50 @@
+.admin-shell {
+  min-height: 100vh;
+  background: var(--evr-page);
+  color: var(--evr-text);
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-shell__body {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+
+.admin-shell__content {
+  flex: 1;
+  min-width: 0;
+  padding: 2.5rem;
+  background: var(--evr-page);
+  overflow-y: auto;
+}
+
+.admin-shell select,
+.admin-shell .form-select {
+  color: var(--evr-text);
+  background-color: var(--evr-surface);
+}
+
+.admin-shell select option,
+.admin-shell .form-select option {
+  color: var(--evr-text);
+  background-color: var(--evr-surface);
+}
+
+.admin-shell select option:checked,
+.admin-shell select option:hover,
+.admin-shell .form-select option:checked,
+.admin-shell .form-select option:hover {
+  background-color: var(--evr-blue-tint);
+  color: var(--evr-text);
+}
+
+@media (max-width: 992px) {
+  .admin-shell__content {
+    padding: 1.8rem;
+  }
+}
+
+

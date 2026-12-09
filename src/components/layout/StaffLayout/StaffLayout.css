@@ -1,0 +1,51 @@
+.staff-shell {
+  min-height: 100vh;
+  background: var(--evr-page);
+  color: var(--evr-text);
+  display: flex;
+  flex-direction: column;
+}
+
+.staff-shell__body {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+
+.staff-shell__content {
+  flex: 1;
+  min-width: 0;
+  padding: 2.5rem;
+  overflow-y: auto;
+}
+
+@media (max-width: 992px) {
+  .staff-shell__content {
+    padding: 1.8rem;
+  }
+}
+
+/* Global styles for all select/dropdown elements in staff pages */
+.staff-shell__content select,
+.staff-shell__content .form-select {
+  background-color: var(--evr-surface) !important;
+  color: var(--evr-text) !important;
+  border: 1px solid var(--evr-input-border) !important;
+}
+
+.staff-shell__content select:focus,
+.staff-shell__content .form-select:focus {
+  background-color: var(--evr-surface) !important;
+  color: var(--evr-text) !important;
+  border-color: var(--evr-primary) !important;
+  box-shadow: 0 0 0 3px var(--evr-focus) !important;
+}
+
+.staff-shell__content select option,
+.staff-shell__content .form-select option {
+  background: var(--evr-surface) !important;
+  color: var(--evr-text) !important;
+}
+
+

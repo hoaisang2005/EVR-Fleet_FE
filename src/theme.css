@@ -1,0 +1,146 @@
+:root {
+  color-scheme: light;
+  --evr-page: #f7f9fc;
+  --evr-surface: #fff;
+  --evr-text: #0a2540;
+  --evr-muted: #53657a;
+  --evr-primary: #0f766e;
+  --evr-primary-hover: #115e59;
+  --evr-primary-rgb: 15, 118, 110;
+  --evr-on-primary: #fff;
+  --evr-blue-tint: #e9f6ff;
+  --evr-mint-tint: #e8f8f2;
+  --evr-border: #dce6ee;
+  --evr-input-border: #8597a8;
+  --evr-hero: linear-gradient(135deg, var(--evr-blue-tint), var(--evr-mint-tint));
+  --evr-focus: rgba(var(--evr-primary-rgb), 0.22);
+  --evr-success: #166534;
+  --evr-success-bg: #dcfce7;
+  --evr-warning: #92400e;
+  --evr-warning-bg: #fef3c7;
+  --evr-danger: #b42318;
+  --evr-danger-bg: #fee4e2;
+  --evr-info: #1d4e89;
+  --evr-info-bg: var(--evr-blue-tint);
+  --evr-purple-bg: #f0ebff;
+
+  --bs-body-color: var(--evr-text);
+  --bs-body-color-rgb: 10, 37, 64;
+  --bs-body-bg: var(--evr-page);
+  --bs-body-bg-rgb: 247, 249, 252;
+  --bs-emphasis-color: var(--evr-text);
+  --bs-emphasis-color-rgb: 10, 37, 64;
+  --bs-secondary-color: var(--evr-muted);
+  --bs-secondary-color-rgb: 83, 101, 122;
+  --bs-secondary-rgb: 83, 101, 122;
+  --bs-secondary-bg: var(--evr-page);
+  --bs-tertiary-bg: var(--evr-blue-tint);
+  --bs-primary: var(--evr-primary);
+  --bs-primary-rgb: var(--evr-primary-rgb);
+  --bs-primary-text-emphasis: var(--evr-primary-hover);
+  --bs-primary-bg-subtle: var(--evr-mint-tint);
+  --bs-primary-border-subtle: var(--evr-border);
+  --bs-danger-rgb: 180, 35, 24;
+  --bs-light-rgb: 247, 249, 252;
+  --bs-link-color: var(--evr-primary);
+  --bs-link-color-rgb: var(--evr-primary-rgb);
+  --bs-link-hover-color: var(--evr-primary-hover);
+  --bs-link-hover-color-rgb: 17, 94, 89;
+  --bs-border-color: var(--evr-border);
+  --bs-focus-ring-color: var(--evr-focus);
+  --bs-form-valid-color: var(--evr-success);
+  --bs-form-valid-border-color: var(--evr-success);
+  --bs-form-invalid-color: var(--evr-danger);
+  --bs-form-invalid-border-color: var(--evr-danger);
+}
+
+.btn-primary {
+  --bs-btn-color: var(--evr-on-primary);
+  --bs-btn-bg: var(--evr-primary);
+  --bs-btn-border-color: var(--evr-primary);
+  --bs-btn-hover-bg: var(--evr-primary-hover);
+  --bs-btn-hover-border-color: var(--evr-primary-hover);
+  --bs-btn-active-bg: var(--evr-primary-hover);
+  --bs-btn-active-border-color: var(--evr-primary-hover);
+  --bs-btn-disabled-bg: var(--evr-primary);
+  --bs-btn-disabled-border-color: var(--evr-primary);
+  --bs-btn-focus-shadow-rgb: var(--evr-primary-rgb);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--evr-primary);
+  --bs-btn-border-color: var(--evr-primary);
+  --bs-btn-hover-color: var(--evr-primary-hover);
+  --bs-btn-hover-bg: var(--evr-mint-tint);
+  --bs-btn-hover-border-color: var(--evr-primary-hover);
+  --bs-btn-active-color: var(--evr-on-primary);
+  --bs-btn-active-bg: var(--evr-primary-hover);
+  --bs-btn-active-border-color: var(--evr-primary-hover);
+  --bs-btn-disabled-color: var(--evr-muted);
+  --bs-btn-disabled-border-color: var(--evr-input-border);
+  --bs-btn-focus-shadow-rgb: var(--evr-primary-rgb);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--evr-muted);
+  --bs-btn-border-color: var(--evr-input-border);
+  --bs-btn-hover-color: var(--evr-text);
+  --bs-btn-hover-bg: var(--evr-blue-tint);
+  --bs-btn-hover-border-color: var(--evr-muted);
+}
+
+.form-control,
+.form-select,
+.form-check-input {
+  background-color: var(--evr-surface);
+  border-color: var(--evr-input-border);
+}
+
+.form-check-input:checked {
+  background-color: var(--evr-primary);
+  border-color: var(--evr-primary);
+}
+
+.form-check-input:focus {
+  border-color: var(--evr-primary);
+  box-shadow: 0 0 0 0.25rem var(--evr-focus);
+}
+
+.card {
+  --bs-card-bg: var(--evr-surface);
+}
+
+.table {
+  --bs-table-bg: var(--evr-surface);
+  --bs-table-color: var(--evr-text);
+  --bs-table-striped-bg: var(--evr-page);
+  --bs-table-hover-bg: var(--evr-blue-tint);
+  --bs-table-hover-color: var(--evr-text);
+}
+
+.pagination {
+  --bs-pagination-bg: var(--evr-surface);
+  --bs-pagination-active-bg: var(--evr-primary);
+  --bs-pagination-active-border-color: var(--evr-primary);
+}
+
+.text-bg-success {
+  color: var(--evr-success) !important;
+  background-color: var(--evr-success-bg) !important;
+}
+
+.text-bg-warning {
+  color: var(--evr-warning) !important;
+  background-color: var(--evr-warning-bg) !important;
+}
+
+.text-bg-danger {
+  color: var(--evr-danger) !important;
+  background-color: var(--evr-danger-bg) !important;
+}
+
+.text-bg-info {
+  color: var(--evr-info) !important;
+  background-color: var(--evr-info-bg) !important;
+}
+
