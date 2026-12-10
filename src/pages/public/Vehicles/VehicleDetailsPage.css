@@ -1,0 +1,247 @@
+.vehicle-details-page {
+  background-color: var(--evr-page);
+  min-height: calc(100vh - 160px);
+}
+
+.vehicle-details-hero {
+  background: var(--evr-hero);
+  color: var(--evr-text);
+  padding: 5rem 0;
+}
+
+.vehicle-details-hero__wrapper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 3rem;
+  align-items: center;
+}
+
+.vehicle-details-hero__eyebrow {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: var(--evr-blue-tint);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.82rem;
+}
+
+.vehicle-details-hero h1 {
+  margin: 1.4rem 0 1rem;
+  font-size: clamp(2.4rem, 4vw, 3.2rem);
+  font-weight: 700;
+}
+
+.vehicle-details-hero p {
+  max-width: 520px;
+  font-size: 1.05rem;
+  opacity: 0.88;
+}
+
+.vehicle-status-badge {
+  margin-top: 1.5rem;
+}
+
+.vehicle-details-page .status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.vehicle-details-page .status--available {
+  background: rgba(0, 196, 140, 0.16);
+  color: var(--evr-success);
+}
+
+.vehicle-details-page .status--rented {
+  background: rgba(255, 184, 0, 0.18);
+  color: var(--evr-warning);
+}
+
+.vehicle-details-page .status--maintenance {
+  background: rgba(230, 81, 0, 0.18);
+  color: var(--evr-danger);
+}
+
+.vehicle-details-page .status--unknown {
+  background: var(--evr-surface);
+  color: var(--evr-text);
+}
+
+.vehicle-details-hero__image {
+  position: relative;
+  padding-top: 60%;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--evr-border);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0));
+}
+
+.vehicle-details-hero__image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vehicle-details-content {
+  padding: 4.5rem 0;
+}
+
+.vehicle-details-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 2.5rem;
+}
+
+.vehicle-details-card {
+  background: var(--evr-surface);
+  border-radius: 28px;
+  border: 1px solid var(--evr-border);
+  box-shadow: 0 22px 40px rgba(10, 37, 64, 0.08);
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.8rem;
+}
+
+.vehicle-details-card h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  color: var(--evr-text);
+}
+
+.vehicle-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.6rem;
+}
+
+.vehicle-details-grid dt {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--evr-muted);
+}
+
+.vehicle-details-grid dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--evr-text);
+}
+
+.vehicle-details-features {
+  background: rgba(10, 37, 64, 0.05);
+  border-radius: 22px;
+  padding: 1.6rem;
+  border: 1px dashed var(--evr-border);
+}
+
+.vehicle-details-features h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1.2rem;
+  color: var(--evr-text);
+}
+
+.vehicle-details-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.vehicle-details-actions .btn {
+  border-radius: 14px;
+  font-weight: 600;
+}
+
+.vehicle-details-summary {
+  display: grid;
+  gap: 1.6rem;
+}
+
+.vehicle-summary-card {
+  background: var(--evr-surface);
+  color: var(--evr-text);
+  border-radius: 24px;
+  padding: 2rem;
+  border: 1px solid var(--evr-border);
+  box-shadow: 0 22px 40px rgba(10, 37, 64, 0.12);
+}
+
+.vehicle-summary-card h3 {
+  margin: 0 0 1rem;
+  font-size: 1.4rem;
+}
+
+.vehicle-summary-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.vehicle-summary-card li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: 0.95rem;
+}
+
+.vehicle-summary-card strong {
+  font-size: 1.05rem;
+}
+
+.vehicle-summary-cta,
+.vehicle-summary-auth {
+  background: var(--evr-surface);
+  border-radius: 24px;
+  padding: 2rem;
+  border: 1px solid var(--evr-border);
+  box-shadow: 0 18px 34px rgba(10, 37, 64, 0.08);
+}
+
+.vehicle-summary-cta h4,
+.vehicle-summary-auth h4 {
+  margin: 0 0 0.6rem;
+  font-size: 1.25rem;
+  color: var(--evr-text);
+}
+
+.vehicle-summary-cta p,
+.vehicle-summary-auth p {
+  margin: 0 0 1.2rem;
+  color: var(--evr-muted);
+}
+
+.vehicle-details-loading,
+.vehicle-details-error {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 992px) {
+  .vehicle-details-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .vehicle-details-hero {
+    padding: 4rem 0;
+  }
+
+  .vehicle-details-card {
+    padding: 2rem;
+  }
+}
+
+
