@@ -1,0 +1,253 @@
+.nearby-stations-page {
+  min-height: calc(100vh - 120px);
+  padding: 3rem 0;
+  background: linear-gradient(180deg, var(--evr-page) 0%, var(--evr-surface) 100%);
+}
+
+.nearby-stations-page__hero {
+  background: var(--evr-hero);
+  color: var(--evr-text);
+  padding: 3rem 0;
+  margin-bottom: 3rem;
+}
+
+.nearby-stations-page__hero > div {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.nearby-stations-page__eyebrow {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: var(--evr-blue-tint);
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.nearby-stations-page__hero h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin: 0 0 0.75rem;
+}
+
+.nearby-stations-page__hero p {
+  font-size: 1.1rem;
+  margin: 0;
+  opacity: 0.9;
+}
+
+.nearby-stations-page__wrapper {
+  max-width: 1200px;
+}
+
+.nearby-stations-page__form-card {
+  background: var(--evr-surface);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(10, 37, 64, 0.08);
+  border: 1px solid var(--evr-border);
+  position: sticky;
+  top: 2rem;
+}
+
+.nearby-stations-page__form-card h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 1.5rem;
+  color: var(--evr-text);
+}
+
+.nearby-stations-page__form-card .form-group {
+  margin-bottom: 1.5rem;
+}
+
+.nearby-stations-page__form-card label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--evr-muted);
+}
+
+.nearby-stations-page__form-card .form-control {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.nearby-stations-page__form-card .form-control:focus {
+  outline: none;
+  border-color: var(--evr-primary);
+  box-shadow: 0 0 0 0.2rem var(--evr-focus);
+}
+
+.nearby-stations-page__form-card .form-text {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--evr-muted);
+}
+
+.nearby-stations-page__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  text-align: center;
+}
+
+.nearby-stations-page__loading p {
+  margin-top: 1rem;
+  color: var(--evr-muted);
+}
+
+.nearby-stations-page__results-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 1.5rem;
+  color: var(--evr-text);
+}
+
+.station-card {
+  background: var(--evr-surface);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(10, 37, 64, 0.08);
+  border: 1px solid var(--evr-border);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  height: 100%;
+}
+
+.station-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 16px rgba(10, 37, 64, 0.08);
+}
+
+.station-card__header {
+  background: var(--evr-hero);
+  color: var(--evr-text);
+  padding: 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.station-card__header h4 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  flex: 1;
+}
+
+.station-card__badge {
+  background: var(--evr-surface);
+  padding: 0.375rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  margin-left: 1rem;
+}
+
+.station-card__body {
+  padding: 1.5rem;
+}
+
+.station-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.nearby-stations-page .info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.nearby-stations-page .info-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--evr-muted);
+}
+
+.nearby-stations-page .info-value {
+  font-size: 1rem;
+  color: var(--evr-text);
+  word-break: break-word;
+}
+
+.nearby-stations-page__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+}
+
+.empty-state {
+  text-align: center;
+  max-width: 400px;
+}
+
+.empty-state__icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 0.75rem;
+  color: var(--evr-text);
+}
+
+.empty-state p {
+  color: var(--evr-muted);
+  margin: 0;
+}
+
+@media (max-width: 992px) {
+  .nearby-stations-page__form-card {
+    position: static;
+    margin-bottom: 2rem;
+  }
+
+  .nearby-stations-page__hero h1 {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .nearby-stations-page {
+    padding: 2rem 0;
+  }
+
+  .nearby-stations-page__hero {
+    padding: 2rem 0;
+  }
+
+  .nearby-stations-page__hero h1 {
+    font-size: 1.75rem;
+  }
+
+  .nearby-stations-page__form-card {
+    padding: 1.5rem;
+  }
+
+  .station-card__header {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .station-card__badge {
+    margin-left: 0;
+    align-self: flex-start;
+  }
+}
+

@@ -1,0 +1,242 @@
+.admin-vehicles {
+  display: flex;
+  flex-direction: column;
+  gap: 2.4rem;
+}
+
+.admin-vehicles__hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.6rem;
+  background: var(--evr-hero);
+  border-radius: 24px;
+  padding: 2.4rem;
+  border: 1px solid var(--evr-border);
+  box-shadow: 0 24px 44px rgba(10, 37, 64, 0.12);
+}
+
+.admin-vehicles__hero span {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: var(--evr-surface);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  color: var(--evr-muted);
+}
+
+.admin-vehicles__hero h1 {
+  margin: 0.8rem 0;
+  font-size: clamp(2rem, 3vw, 2.4rem);
+}
+
+.admin-vehicles__hero p {
+  margin: 0;
+  color: var(--evr-muted);
+  max-width: 520px;
+}
+
+.admin-vehicles__cta {
+  padding: 0.6rem 1.4rem;
+  border-radius: 14px;
+  background: var(--evr-surface);
+  border: 1px solid var(--evr-border);
+  color: var(--evr-text);
+  text-decoration: none;
+  font-weight: 600;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.admin-vehicles__cta:hover {
+  background: var(--evr-blue-tint);
+  transform: translateY(-2px);
+}
+
+.admin-vehicles__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  background: var(--evr-surface);
+  border-radius: 22px;
+  border: 1px solid var(--evr-border);
+}
+
+.admin-vehicles__empty {
+  text-align: center;
+  border-radius: 24px;
+  padding: 2.4rem;
+  background: var(--evr-surface);
+  border: 1px dashed var(--evr-border);
+}
+
+.admin-vehicles__table {
+  border-radius: 24px;
+  border: 1px solid var(--evr-border);
+  background: var(--evr-surface);
+  box-shadow: 0 24px 44px rgba(10, 37, 64, 0.12);
+  overflow-x: auto;
+}
+
+.admin-vehicles__table table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+
+.admin-vehicles__table th,
+.admin-vehicles__table td {
+  padding: 1rem 1.3rem;
+  text-align: left;
+}
+
+.admin-vehicles__table th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--evr-muted);
+  background: var(--evr-blue-tint);
+}
+
+.admin-vehicles__table tbody tr:nth-child(odd) {
+  background: var(--evr-blue-tint);
+}
+
+.admin-vehicles__table tbody tr:hover {
+  background: var(--evr-blue-tint);
+}
+
+.admin-vehicles__status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--evr-text);
+  background: var(--evr-surface);
+}
+
+.admin-vehicles__status--success {
+  background: rgba(0, 196, 140, 0.22);
+  color: var(--evr-success);
+}
+
+.admin-vehicles__status--info {
+  background: rgba(0, 123, 255, 0.22);
+  color: var(--evr-info);
+}
+
+.admin-vehicles__status--warning {
+  background: rgba(255, 184, 0, 0.22);
+  color: var(--evr-warning);
+}
+
+.admin-vehicles__actions {
+  display: inline-flex;
+  gap: 0.8rem;
+}
+
+.admin-vehicles__actions a,
+.admin-vehicles__actions button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--evr-primary);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-vehicles__actions button {
+  color: var(--evr-danger);
+}
+
+.admin-vehicles__actions button:hover,
+.admin-vehicles__actions a:hover {
+  text-decoration: underline;
+}
+
+.admin-vehicles__filters {
+  display: flex;
+  gap: 1.4rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.admin-vehicles__filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 200px;
+}
+
+.admin-vehicles__filter label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--evr-muted);
+}
+
+.admin-vehicles__filter select {
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--evr-input-border);
+  background: var(--evr-surface);
+  color: var(--evr-text);
+  padding: 0 1rem;
+  font-size: 0.9rem;
+}
+
+.admin-vehicles__pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--evr-border);
+  background: var(--evr-surface);
+}
+
+.admin-vehicles__pagination-btn {
+  padding: 0.6rem 1.2rem;
+  border-radius: 10px;
+  background: var(--evr-surface);
+  border: 1px solid var(--evr-border);
+  color: var(--evr-text);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.admin-vehicles__pagination-btn:hover:not(:disabled) {
+  background: var(--evr-blue-tint);
+  border-color: var(--evr-border);
+}
+
+.admin-vehicles__pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.admin-vehicles__pagination-info {
+  font-size: 0.9rem;
+  color: var(--evr-muted);
+}
+
+@media (max-width: 768px) {
+  .admin-vehicles__hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-vehicles__cta {
+    align-self: stretch;
+    text-align: center;
+  }
+}
+
+
