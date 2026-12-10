@@ -1,12 +1,9 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useLocation, useSearchParams, Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
-import { authService } from '@services/auth.service';
-import { validateEmail, validateRequired } from '@utils/validation';
 import MainLayout from '@components/layout/MainLayout/MainLayout';
 import FormInput from '@components/forms/FormInput/FormInput';
 import ErrorMessage from '@components/common/ErrorMessage';
-import SuccessMessage from '@components/common/SuccessMessage';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 
 import './LoginPage.css';
@@ -17,50 +14,12 @@ const heroHighlights = [
   { title: 'Hỗ trợ 24/7', description: 'Đội ngũ EVR luôn sẵn sàng đồng hành khi bạn cần.' },
 ];
 
-const getRoleHomePath = (role) => {
-  switch ((role || '').toUpperCase()) {
-    case 'ADMIN':
-      return '/admin/dashboard';
-    case 'STAFF':
-      return '/staff/dashboard';
-    case 'CUSTOMER':
-    default:
-      return '/';
-  }
-};
-
 const LoginPage = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { login, user, isAuthenticated } = useAuth();
+  const { login } = useAuth();
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [resending, setResending] = useState(false);
-  const [needsVerification, setNeedsVerification] = useState(false);
-
-  useEffect(() => {
-    if (isAuthenticated && user) {
-      navigate(getRoleHomePath(user.role), { replace: true });
-    }
-  }, [isAuthenticated, user, navigate]);
-
-  useEffect(() => {
-    const verified = searchParams.get('verified');
-    if (verified === 'true') {
-      setSuccess('Xác thực email thành công! Bạn có thể đăng nhập ngay bây giờ.');
-      setError(null);
-      setNeedsVerification(false);
-      setSearchParams({}, { replace: true });
-    } else if (verified === 'false') {
-      const reason = searchParams.get('reason');
-      setError(reason || 'Liên kết xác thực email không hợp lệ hoặc đã hết hạn.');
-      setSuccess(null);
-      setSearchParams({}, { replace: true });
-    }
-  }, [searchParams, setSearchParams]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -68,64 +27,29 @@ const LoginPage = () => {
     setError(null);
   };
 
-  const handleResendVerification = async () => {
-    const trimmedEmail = formData.email.trim();
-    if (!validateEmail(trimmedEmail)) {
-      setError('Vui lòng nhập địa chỉ email hợp lệ để gửi lại liên kết xác thực.');
-      return;
-    }
-
-    setResending(true);
-    setError(null);
-    try {
-      const res = await authService.resendVerification(trimmedEmail);
-      setSuccess(res?.message || 'Email xác thực mới đã được gửi. Vui lòng kiểm tra hộp thư của bạn.');
-      setNeedsVerification(false);
-    } catch (err) {
-      setError(err.response?.data?.message || 'Không thể gửi lại email xác thực.');
-    } finally {
-      setResending(false);
-    }
-  };
-
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError(null);
-    setSuccess(null);
-    setNeedsVerification(false);
-
-    const trimmedEmail = formData.email.trim();
-    if (!validateRequired(trimmedEmail) || !validateEmail(trimmedEmail)) {
-      setError('Vui lòng nhập địa chỉ email hợp lệ.');
-      return;
-    }
-    if (!validateRequired(formData.password)) {
-      setError('Vui lòng nhập mật khẩu.');
-      return;
-    }
-
     setLoading(true);
-    try {
-      const response = await login(trimmedEmail, formData.password);
-      const role = (response.user?.role || '').toUpperCase();
-      const fromPath = location.state?.from?.pathname;
-      const defaultPath = getRoleHomePath(role);
-      const canUseFromPath =
-        fromPath &&
-        fromPath !== '/login' &&
-        fromPath !== '/register' &&
-        ((role === 'ADMIN' && fromPath.startsWith('/admin')) ||
-          (role === 'STAFF' && fromPath.startsWith('/staff')) ||
-          (role === 'CUSTOMER' && !fromPath.startsWith('/admin') && !fromPath.startsWith('/staff')) ||
-          fromPath.startsWith('/profile'));
 
-      navigate(canUseFromPath ? fromPath : defaultPath, { replace: true });
-    } catch (err) {
-      const message = err.response?.data?.message || 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.';
-      setError(message);
-      if (message.toLowerCase().includes('chưa được xác thực')) {
-        setNeedsVerification(true);
+    try {
+      const response = await login(formData.email, formData.password);
+      const role = (response.user?.role || '').toUpperCase();
+
+      switch (role) {
+        case 'ADMIN':
+          navigate('/admin/dashboard', { replace: true });
+          break;
+        case 'STAFF':
+          navigate('/staff/dashboard', { replace: true });
+          break;
+        case 'CUSTOMER':
+        default:
+          navigate('/', { replace: true });
+          break;
       }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.');
     } finally {
       setLoading(false);
     }
@@ -160,19 +84,6 @@ const LoginPage = () => {
             </div>
 
             <ErrorMessage message={error} onDismiss={() => setError(null)} />
-            <SuccessMessage message={success} onDismiss={() => setSuccess(null)} />
-            {needsVerification && (
-              <div className="mb-3">
-                <button
-                  type="button"
-                  className="btn btn-outline-primary btn-sm w-100"
-                  onClick={handleResendVerification}
-                  disabled={resending}
-                >
-                  {resending ? 'Đang gửi lại email...' : 'Gửi lại email xác thực'}
-                </button>
-              </div>
-            )}
 
             <form className="login-card__form" onSubmit={handleSubmit} noValidate>
               <FormInput

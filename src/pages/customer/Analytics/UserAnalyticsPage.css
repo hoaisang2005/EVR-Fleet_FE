@@ -1,0 +1,119 @@
+.customer-analytics {
+  display: flex;
+  flex-direction: column;
+  gap: 2.4rem;
+}
+
+.customer-analytics__hero {
+  background: var(--evr-hero);
+  border-radius: 24px;
+  padding: 2.4rem;
+  border: 1px solid var(--evr-border);
+  box-shadow: 0 24px 44px rgba(10, 37, 64, 0.12);
+}
+
+.customer-analytics__hero span {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: var(--evr-surface);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  color: var(--evr-muted);
+}
+
+.customer-analytics__hero h1 {
+  margin: 0.8rem 0;
+  font-size: clamp(2rem, 3vw, 2.4rem);
+}
+
+.customer-analytics__hero p {
+  margin: 0;
+  color: var(--evr-muted);
+  max-width: 520px;
+}
+
+.customer-analytics__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  background: var(--evr-surface);
+  border-radius: 22px;
+  border: 1px solid var(--evr-border);
+}
+
+.customer-analytics__empty {
+  text-align: center;
+  border-radius: 24px;
+  padding: 2.6rem;
+  background: var(--evr-surface);
+  border: 1px dashed var(--evr-border);
+  display: grid;
+  gap: 0.8rem;
+}
+
+.customer-analytics__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.2rem;
+}
+
+.customer-analytics__metrics article {
+  border-radius: 20px;
+  padding: 1.6rem;
+  background: var(--evr-surface);
+  border: 1px solid var(--evr-border);
+  display: grid;
+  gap: 0.4rem;
+}
+
+.customer-analytics__metrics span {
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--evr-muted);
+}
+
+.customer-analytics__metrics strong {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.customer-analytics__panel {
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 24px;
+  padding: 2rem;
+  border: 1px solid var(--evr-border);
+  box-shadow: 0 24px 44px rgba(10, 37, 64, 0.12);
+  display: grid;
+  gap: 1rem;
+}
+
+.customer-analytics__panel header h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.customer-analytics__panel header span {
+  font-size: 0.85rem;
+  color: var(--evr-muted);
+}
+
+.customer-analytics__panel ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.customer-analytics__panel li {
+  padding: 1rem 1.2rem;
+  border-radius: 14px;
+  background: var(--evr-surface);
+  border: 1px solid var(--evr-border);
+}
+
+

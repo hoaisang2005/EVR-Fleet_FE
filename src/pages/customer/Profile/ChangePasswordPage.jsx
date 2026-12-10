@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MainLayout from '@components/layout/MainLayout/MainLayout';
 import LoadingSpinner from '@components/common/LoadingSpinner';
@@ -7,7 +7,6 @@ import SuccessMessage from '@components/common/SuccessMessage';
 import FormInput from '@components/forms/FormInput/FormInput';
 import { useAuth } from '@contexts/AuthContext';
 import { userService } from '@services/user.service';
-import { validatePasswordStrength } from '@utils/validation';
 
 import './ChangePasswordPage.css';
 
@@ -23,11 +22,6 @@ const ChangePasswordPage = () => {
   const [success, setSuccess] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const passwordStrength = useMemo(
-    () => (formData.newPassword ? validatePasswordStrength(formData.newPassword) : null),
-    [formData.newPassword]
-  );
-
   const handleChange = (event) => {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -40,23 +34,13 @@ const ChangePasswordPage = () => {
     setError(null);
     setSuccess(null);
 
-    if (!formData.currentPassword) {
-      setError('Vui lòng nhập mật khẩu hiện tại.');
+    if (formData.newPassword !== formData.confirmPassword) {
+      setError('Mật khẩu mới và xác nhận mật khẩu không khớp.');
       return;
     }
 
     if (formData.newPassword.length < 6) {
       setError('Mật khẩu mới cần tối thiểu 6 ký tự.');
-      return;
-    }
-
-    if (formData.newPassword === formData.currentPassword) {
-      setError('Mật khẩu mới không được trùng với mật khẩu hiện tại.');
-      return;
-    }
-
-    if (formData.newPassword !== formData.confirmPassword) {
-      setError('Mật khẩu mới và xác nhận mật khẩu không khớp.');
       return;
     }
 
@@ -124,7 +108,6 @@ const ChangePasswordPage = () => {
                 onChange={handleChange}
                 required
                 rules={{ required: true, minLength: 6 }}
-                helperText={passwordStrength ? passwordStrength.message : undefined}
               />
             </div>
             <div className="profile-security__field">

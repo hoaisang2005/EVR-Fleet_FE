@@ -1,19 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { authService } from '@services/auth.service';
 import MainLayout from '@components/layout/MainLayout/MainLayout';
-import ErrorMessage from '@components/common/ErrorMessage';
-import SuccessMessage from '@components/common/SuccessMessage';
 import './RegistrationSuccessPage.css';
 
 const RegistrationSuccessPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const email = location.state?.email || '';
-  const [resending, setResending] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
 
   useEffect(() => {
     // Redirect to register if accessed directly without state
@@ -21,28 +14,6 @@ const RegistrationSuccessPage = () => {
       navigate('/register', { replace: true });
     }
   }, [email, navigate]);
-
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [cooldown]);
-
-  const handleResend = async () => {
-    if (!email || cooldown > 0) return;
-    setResending(true);
-    setError(null);
-    setSuccess(null);
-    try {
-      const res = await authService.resendVerification(email);
-      setSuccess(res?.message || 'Đã gửi lại email xác thực. Vui lòng kiểm tra hộp thư của bạn.');
-      setCooldown(60);
-    } catch (err) {
-      setError(err.response?.data?.message || 'Không thể gửi lại email xác thực.');
-    } finally {
-      setResending(false);
-    }
-  };
 
   return (
     <MainLayout>
@@ -123,25 +94,10 @@ const RegistrationSuccessPage = () => {
               </ol>
             </div>
 
-            <ErrorMessage message={error} onDismiss={() => setError(null)} />
-            <SuccessMessage message={success} onDismiss={() => setSuccess(null)} />
-
             <div className="registration-success-card__actions">
               <Link to="/login" className="btn btn-primary btn-lg">
                 Đi đến trang đăng nhập
               </Link>
-              <button
-                type="button"
-                className="btn btn-outline-primary"
-                onClick={handleResend}
-                disabled={resending || cooldown > 0}
-              >
-                {resending
-                  ? 'Đang gửi lại...'
-                  : cooldown > 0
-                  ? `Gửi lại sau ${cooldown}s`
-                  : 'Gửi lại email xác thực'}
-              </button>
               <Link to="/" className="btn btn-outline-secondary">
                 Về trang chủ
               </Link>

@@ -16,9 +16,6 @@ apiClient.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    if (config.data instanceof FormData && config.headers) {
-      delete config.headers['Content-Type'];
-    }
     return config;
   },
   (error) => {
@@ -35,15 +32,10 @@ apiClient.interceptors.response.use(
     if (error.response) {
       // Handle specific error status codes
       if (error.response.status === 401) {
-        const requestUrl = error.config?.url || '';
-        const isLoginRequest = requestUrl.includes('/users/login');
-        if (!isLoginRequest) {
-          localStorage.removeItem('token');
-          localStorage.removeItem('user');
-          if (window.location.pathname !== '/login') {
-            window.location.href = '/login';
-          }
-        }
+        // Unauthorized - clear token and redirect to login
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/login';
       } else if (error.response.status === 403) {
         // Forbidden
         console.error('Access forbidden');

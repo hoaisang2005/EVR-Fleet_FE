@@ -1,16 +1,10 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
 
 import './StaffHeader.css';
 
 const StaffHeader = ({ onToggleSidebar, sidebarCollapsed }) => {
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
-
-  const handleLogout = () => {
-    logout();
-    navigate('/login', { replace: true });
-  };
 
   const initials = (user?.name || user?.email || 'ST')
     .split(' ')
@@ -49,14 +43,12 @@ const StaffHeader = ({ onToggleSidebar, sidebarCollapsed }) => {
           Bảo trì
         </Link>
         <div className="staff-header__user">
-          <Link to="/profile" className="d-flex align-items-center gap-2 text-decoration-none text-reset">
-            <div className="staff-header__avatar">{initials}</div>
-            <div className="staff-header__meta">
-              <span>{user?.name || 'Nhân viên trạm'}</span>
-              <small>{user?.station?.name || 'EVR Station'}</small>
-            </div>
-          </Link>
-          <button type="button" className="staff-header__logout" onClick={handleLogout}>
+          <div className="staff-header__avatar">{initials}</div>
+          <div className="staff-header__meta">
+            <span>{user?.name || 'Nhân viên trạm'}</span>
+            <small>{user?.station?.name || 'EVR Station'}</small>
+          </div>
+          <button type="button" className="staff-header__logout" onClick={logout}>
             Đăng xuất
           </button>
         </div>
