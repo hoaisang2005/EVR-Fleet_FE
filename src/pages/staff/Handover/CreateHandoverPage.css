@@ -1,0 +1,128 @@
+.staff-handover {
+  display: flex;
+  flex-direction: column;
+  gap: 2.4rem;
+}
+
+.staff-handover__hero {
+  background: var(--evr-hero);
+  border-radius: 24px;
+  padding: 2.4rem;
+  border: 1px solid var(--evr-border);
+  box-shadow: 0 24px 44px rgba(10, 37, 64, 0.12);
+}
+
+.staff-handover__hero span {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: var(--evr-surface);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  color: var(--evr-muted);
+}
+
+.staff-handover__hero h1 {
+  margin: 0.8rem 0;
+  font-size: clamp(2rem, 3vw, 2.4rem);
+}
+
+.staff-handover__hero p {
+  margin: 0;
+  color: var(--evr-muted);
+  max-width: 520px;
+}
+
+.staff-handover__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  background: var(--evr-surface);
+  border-radius: 22px;
+  border: 1px solid var(--evr-border);
+}
+
+.staff-handover__form {
+  background: var(--evr-surface);
+  border-radius: 24px;
+  padding: 2rem;
+  border: 1px solid var(--evr-border);
+  box-shadow: 0 24px 44px rgba(10, 37, 64, 0.12);
+  display: grid;
+  gap: 1.6rem;
+}
+
+.staff-handover__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.2rem;
+}
+
+.staff-handover__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.staff-handover__field label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--evr-muted);
+}
+
+.staff-handover__field select,
+.staff-handover__field input,
+.staff-handover__field textarea {
+  border-radius: 14px;
+  border: 1px solid var(--evr-input-border);
+  background: var(--evr-surface);
+  color: var(--evr-text);
+  padding: 0.75rem 1rem;
+}
+
+.staff-handover__field select:focus,
+.staff-handover__field input:focus,
+.staff-handover__field textarea:focus {
+  outline: none;
+  border-color: var(--evr-primary);
+  box-shadow: 0 0 0 3px var(--evr-focus);
+}
+
+.staff-handover__field select option {
+  background: var(--evr-surface);
+  color: var(--evr-text);
+}
+
+.staff-handover__field input::placeholder,
+.staff-handover__field textarea::placeholder {
+  color: var(--evr-muted);
+}
+
+.staff-handover__field textarea {
+  resize: vertical;
+}
+
+.staff-handover__field small {
+  color: var(--evr-muted);
+}
+
+.staff-handover__field--full {
+  grid-column: 1 / -1;
+}
+
+.staff-handover__actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .staff-handover__actions {
+    flex-direction: column;
+  }
+}
+
+

@@ -1,0 +1,297 @@
+.contracts-management {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.contracts-management__hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background: var(--evr-hero);
+  border: 1px solid var(--evr-border);
+  box-shadow: 0 4px 16px rgba(10, 37, 64, 0.12);
+  color: var(--evr-text);
+}
+
+.contracts-management__eyebrow {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--evr-blue-tint);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.65rem;
+  color: var(--evr-muted);
+  white-space: nowrap;
+}
+
+.contracts-management__hero h1 {
+  margin: 0.35rem 0 0.2rem;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.contracts-management__hero p {
+  margin: 0;
+  color: var(--evr-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.contracts-management__hero > div {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.contracts-management__hero-meta {
+  display: grid;
+  gap: 0.75rem;
+  align-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(120px, auto));
+}
+
+.contracts-management__hero-meta div {
+  border-radius: 12px;
+  padding: 0.9rem 1.2rem;
+  background: var(--evr-surface);
+  display: grid;
+  gap: 0.25rem;
+}
+
+.contracts-management__hero-meta span {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--evr-muted);
+}
+
+.contracts-management__hero-meta strong {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.contracts-management__filters {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 1rem;
+  background: var(--evr-surface);
+  border-radius: 12px;
+  border: 1px solid var(--evr-border);
+}
+
+.contracts-management__search {
+  flex: 1;
+  min-width: 250px;
+}
+
+.contracts-management__search-input {
+  width: 100%;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--evr-input-border);
+  background: var(--evr-surface);
+  color: var(--evr-text);
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.contracts-management__search-input:focus {
+  outline: none;
+  border-color: var(--evr-primary);
+  background: var(--evr-blue-tint);
+  box-shadow: 0 0 0 3px var(--evr-focus);
+}
+
+.contracts-management__search-input::placeholder {
+  color: var(--evr-muted);
+}
+
+.contracts-management__filter-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.contracts-management__filter-group label {
+  font-size: 0.85rem;
+  color: var(--evr-muted);
+  white-space: nowrap;
+}
+
+.contracts-management__filter-select {
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--evr-input-border);
+  background: var(--evr-surface);
+  color: var(--evr-text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 160px;
+}
+
+.contracts-management__filter-select:focus {
+  outline: none;
+  border-color: var(--evr-primary);
+  background: var(--evr-blue-tint);
+  box-shadow: 0 0 0 3px var(--evr-focus);
+}
+
+.contracts-management__filter-select option {
+  background: var(--evr-surface);
+  color: var(--evr-text);
+}
+
+.contracts-management__loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 180px;
+  border-radius: 16px;
+  background: var(--evr-surface);
+  border: 1px solid var(--evr-border);
+}
+
+.contracts-management__empty {
+  text-align: center;
+  border-radius: 16px;
+  padding: 2rem 1.5rem;
+  background: var(--evr-surface);
+  border: 1px dashed var(--evr-border);
+  color: var(--evr-muted);
+  display: grid;
+  gap: 0.6rem;
+}
+
+.contracts-management__empty-icon {
+  font-size: 2.5rem;
+}
+
+.contracts-management__table {
+  border-radius: 16px;
+  border: 1px solid var(--evr-border);
+  background: var(--evr-surface);
+  box-shadow: 0 8px 24px rgba(10, 37, 64, 0.12);
+  overflow: hidden;
+}
+
+.contracts-management__table table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--evr-text);
+}
+
+.contracts-management__table th,
+.contracts-management__table td {
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.contracts-management__table th {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--evr-muted);
+  background: var(--evr-blue-tint);
+}
+
+.contracts-management__table tbody tr:nth-child(odd) {
+  background: var(--evr-blue-tint);
+}
+
+.contracts-management__table tbody tr:hover {
+  background: var(--evr-blue-tint);
+}
+
+.contracts-management__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.contracts-management__cell small {
+  color: var(--evr-muted);
+  font-size: 0.8rem;
+}
+
+.contracts-management__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.contracts-management__badge--pending {
+  background: rgba(255, 196, 0, 0.16);
+  color: var(--evr-warning);
+}
+
+.contracts-management__badge--confirmed {
+  background: rgba(0, 123, 255, 0.16);
+  color: var(--evr-info);
+}
+
+.contracts-management__badge--completed {
+  background: rgba(40, 167, 69, 0.16);
+  color: var(--evr-success);
+}
+
+.contracts-management__badge--denied {
+  background: rgba(220, 53, 69, 0.16);
+  color: var(--evr-danger);
+}
+
+.contracts-management__badge--cancelled {
+  background: rgba(108, 117, 125, 0.16);
+  color: var(--evr-muted);
+}
+
+@media (max-width: 992px) {
+  .contracts-management__hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .contracts-management__hero-meta {
+    width: 100%;
+  }
+
+  .contracts-management__filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .contracts-management__search {
+    min-width: 100%;
+  }
+
+  .contracts-management__filter-group {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .contracts-management__filter-select {
+    width: 100%;
+  }
+
+  .contracts-management__table {
+    overflow-x: auto;
+  }
+}
+
