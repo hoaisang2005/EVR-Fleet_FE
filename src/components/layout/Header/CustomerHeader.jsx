@@ -1,15 +1,13 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
 
 import './CustomerHeader.css';
 
 const CustomerHeader = ({ onToggleSidebar, sidebarCollapsed }) => {
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
 
   const handleLogout = () => {
     logout();
-    navigate('/login', { replace: true });
   };
 
   const initials = (user?.name || user?.email || 'CU')
@@ -47,13 +45,11 @@ const CustomerHeader = ({ onToggleSidebar, sidebarCollapsed }) => {
           Trạm
         </Link>
         <div className="customer-header__user">
-          <Link to="/profile" className="d-flex align-items-center gap-2 text-decoration-none text-reset">
-            <div className="customer-header__avatar">{initials}</div>
-            <div className="customer-header__meta">
-              <span>{user?.name || 'Khách hàng'}</span>
-              <small>{user?.email}</small>
-            </div>
-          </Link>
+          <div className="customer-header__avatar">{initials}</div>
+          <div className="customer-header__meta">
+            <span>{user?.name || 'Khách hàng'}</span>
+            <small>{user?.email}</small>
+          </div>
           <button type="button" className="customer-header__logout" onClick={handleLogout}>
             Đăng xuất
           </button>

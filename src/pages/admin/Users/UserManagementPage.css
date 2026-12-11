@@ -1,0 +1,283 @@
+.admin-user-page {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  color: var(--evr-text);
+}
+
+.admin-user-filters {
+  display: flex;
+  gap: 1.4rem;
+  margin-bottom: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.admin-user-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 220px;
+}
+
+.admin-user-filter label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--evr-muted);
+}
+
+.admin-user-filter select {
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--evr-input-border);
+  background: var(--evr-surface);
+  color: var(--evr-text);
+  padding: 0 1rem;
+}
+
+.admin-user-table {
+  background: var(--evr-surface);
+  border-radius: 24px;
+  border: 1px solid var(--evr-border);
+  box-shadow: 0 24px 44px rgba(10, 37, 64, 0.12);
+  padding: 2rem;
+}
+
+.admin-user-table header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1.2rem;
+}
+
+.admin-user-table header h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  color: var(--evr-text);
+}
+
+.admin-user-table header span {
+  font-size: 0.95rem;
+  color: var(--evr-muted);
+}
+
+.admin-user-table__body {
+  border-radius: 18px;
+  border: 1px solid var(--evr-border);
+  background: rgba(0, 0, 0, 0.12);
+  overflow-x: auto;
+}
+
+.admin-user-table table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+}
+
+.admin-user-table th,
+.admin-user-table td {
+  padding: 1rem 1.4rem;
+  text-align: left;
+}
+
+.admin-user-table th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--evr-muted);
+  background: var(--evr-blue-tint);
+}
+
+.admin-user-table tbody tr:nth-child(odd) {
+  background: var(--evr-blue-tint);
+}
+
+.admin-user-table tbody tr:hover {
+  background: var(--evr-blue-tint);
+}
+
+.admin-user-table td {
+  border-top: 1px solid var(--evr-border);
+  font-size: 0.95rem;
+}
+
+.admin-user-name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.admin-user-name small {
+  font-size: 0.8rem;
+  color: var(--evr-muted);
+}
+
+.admin-user__status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--evr-text);
+  background: var(--evr-surface);
+}
+
+.admin-user__status--success {
+  background: rgba(0, 196, 140, 0.22);
+  color: var(--evr-success);
+}
+
+.admin-user__status--warning {
+  background: rgba(255, 184, 0, 0.22);
+  color: var(--evr-warning);
+}
+
+.admin-user__status--neutral {
+  background: var(--evr-surface);
+  color: var(--evr-muted);
+}
+
+.admin-user-table__empty {
+  padding: 2.4rem;
+  text-align: center;
+  border-radius: 18px;
+  background: var(--evr-surface);
+  border: 1px dashed var(--evr-border);
+  color: var(--evr-muted);
+}
+
+.customer-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--evr-text);
+  background: var(--evr-surface);
+}
+
+.customer-badge--positive {
+  background: rgba(0, 196, 140, 0.18);
+  color: var(--evr-success);
+}
+
+.customer-badge--warning {
+  background: rgba(255, 184, 0, 0.2);
+  color: var(--evr-warning);
+}
+
+.customer-badge--negative {
+  background: rgba(255, 92, 67, 0.22);
+  color: var(--evr-danger);
+}
+
+.customer-badge--neutral {
+  background: var(--evr-surface);
+  color: var(--evr-muted);
+}
+
+.admin-user-status-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-user-status-select {
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  background: var(--evr-surface);
+  border: 1px solid var(--evr-input-border);
+  color: var(--evr-text);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.admin-user-status-select:hover:not(:disabled) {
+  background: var(--evr-blue-tint);
+  border-color: var(--evr-border);
+}
+
+.admin-user-status-select:focus {
+  outline: none;
+  border-color: var(--evr-primary);
+  box-shadow: 0 0 0 3px var(--evr-focus);
+}
+
+.admin-user-status-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-user-status-select option {
+  background: var(--evr-surface);
+  color: var(--evr-text);
+}
+
+.admin-user__pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--evr-border);
+  background: var(--evr-surface);
+  margin-top: 1rem;
+}
+
+.admin-user__pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.admin-user__pagination-btn {
+  padding: 0.6rem 1.2rem;
+  border-radius: 10px;
+  background: var(--evr-surface);
+  border: 1px solid var(--evr-border);
+  color: var(--evr-text);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.admin-user__pagination-btn:hover:not(:disabled) {
+  background: var(--evr-blue-tint);
+  border-color: var(--evr-border);
+}
+
+.admin-user__pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.admin-user__pagination-info {
+  font-size: 0.9rem;
+  color: var(--evr-muted);
+}
+
+@media (max-width: 768px) {
+  .admin-user-table {
+    padding: 1.6rem;
+  }
+
+  .admin-user-table table {
+    min-width: 580px;
+  }
+
+  .admin-user__pagination {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .admin-user__pagination-controls {
+    justify-content: center;
+  }
+}
+

@@ -15,8 +15,8 @@ const Sidebar = () => {
   const getMenuItems = () => {
     if (!user) return [];
 
-    switch ((user.role || '').toUpperCase()) {
-      case USER_ROLES.ADMIN.toUpperCase():
+    switch (user.role) {
+      case USER_ROLES.ADMIN:
         return [
           { path: '/admin/dashboard', label: 'Dashboard', icon: '📊' },
           {
@@ -49,13 +49,13 @@ const Sidebar = () => {
             ],
           },
         ];
-      case USER_ROLES.STAFF.toUpperCase():
+      case USER_ROLES.STAFF:
         return [
           { path: '/staff/dashboard', label: 'Dashboard', icon: '📊' },
           { path: '/staff/maintenance', label: 'Maintenance', icon: '🔧' },
           { path: '/staff/handover/create', label: 'Handover', icon: '📝' },
         ];
-      case USER_ROLES.CUSTOMER.toUpperCase():
+      case USER_ROLES.CUSTOMER:
         return [
           { path: '/dashboard', label: 'Dashboard', icon: '📊' },
           { path: '/contracts/history', label: 'Hợp đồng xe', icon: '📄' },

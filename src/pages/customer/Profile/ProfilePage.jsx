@@ -16,10 +16,6 @@ const ProfilePage = () => {
 
   useEffect(() => {
     const fetchUser = async () => {
-      if (!currentUser?.userId) {
-        setLoading(false);
-        return;
-      }
       try {
         const userData = await userService.getUserById(currentUser.userId);
         setUser(userData);
@@ -30,7 +26,9 @@ const ProfilePage = () => {
       }
     };
 
-    fetchUser();
+    if (currentUser?.userId) {
+      fetchUser();
+    }
   }, [currentUser]);
 
   const identity = useMemo(() => {
@@ -41,21 +39,12 @@ const ProfilePage = () => {
       .slice(0, 2)
       .toUpperCase();
 
-    const roleMap = {
-      ADMIN: 'Quản trị viên',
-      STAFF: 'Nhân viên trạm',
-      CUSTOMER: 'Khách hàng EVR',
-    };
-    const roleKey = (user?.role || '').toUpperCase();
-
     return {
       initials,
-      roleLabel: roleMap[roleKey] || user?.role || 'Thành viên EVR',
+      membership: user?.membershipLevel || 'EV Explorer',
       status: user?.status || 'Chưa cập nhật',
       verified: Boolean(user?.emailVerified),
-      verifiedAt: user?.verifiedAt ? new Date(user.verifiedAt).toLocaleDateString('vi-VN') : 'Chưa xác thực',
-      joinedAt: user?.createdAt ? new Date(user.createdAt).toLocaleDateString('vi-VN') : 'Đang cập nhật',
-      stationName: user?.station?.name || null,
+      joinedAt: user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Đang cập nhật',
     };
   }, [user]);
 
@@ -78,7 +67,7 @@ const ProfilePage = () => {
                   <h1>{user?.name || 'Chưa cập nhật'}</h1>
                   <p>{user?.email}</p>
                   <div className="profile-settings__tags">
-                    <span>{identity.roleLabel}</span>
+                    <span>{identity.membership}</span>
                     <span>{identity.status}</span>
                     <span>{identity.verified ? 'Đã xác minh' : 'Chưa xác minh'}</span>
                   </div>
@@ -169,13 +158,13 @@ const ProfilePage = () => {
 
                 <article className="profile-settings__section">
                   <header>
-                    <h2>Trạng thái &amp; xác thực tài khoản</h2>
-                    <p>Theo dõi vai trò, tiến trình xác minh email và thông tin tài khoản của bạn.</p>
+                    <h2>Trạng thái &amp; ưu đãi</h2>
+                    <p>Theo dõi cấp hạng, tiến trình xác minh và hồ sơ thành viên của bạn.</p>
                   </header>
                   <div className="profile-settings__grid">
                     <div>
-                      <span>Vai trò</span>
-                      <strong>{identity.roleLabel}</strong>
+                      <span>Cấp hạng</span>
+                      <strong>{identity.membership}</strong>
                     </div>
                     <div>
                       <span>Tình trạng xác minh</span>
@@ -184,8 +173,8 @@ const ProfilePage = () => {
                       </strong>
                     </div>
                     <div>
-                      <span>{identity.stationName ? 'Trạm công tác' : 'Ngày xác thực'}</span>
-                      <strong>{identity.stationName || identity.verifiedAt}</strong>
+                      <span>Điểm tin cậy</span>
+                      <strong>{user?.loyaltyScore ?? 'Đang cập nhật'}</strong>
                     </div>
                   </div>
                 </article>
@@ -205,8 +194,8 @@ const ProfilePage = () => {
                       <strong>{user?.licenseImage ? 'Đã tải lên' : 'Chưa cung cấp'}</strong>
                     </div>
                     <div>
-                      <span>Email tài khoản</span>
-                      <strong>{user?.email || 'Chưa cập nhật'}</strong>
+                      <span>Phương thức thanh toán</span>
+                      <strong>{user?.defaultPaymentMethod || 'Chưa lưu'}</strong>
                     </div>
                   </div>
                 </article>

@@ -1,14 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { authService } from '@services/auth.service';
-import {
-  validateDate,
-  validateEmail,
-  validatePassword,
-  validatePasswordStrength,
-  validatePhone,
-  validateRequired,
-} from '@utils/validation';
 import MainLayout from '@components/layout/MainLayout/MainLayout';
 import FormInput from '@components/forms/FormInput/FormInput';
 import FormFileUpload from '@components/forms/FormFileUpload/FormFileUpload';
@@ -42,7 +34,6 @@ const RegisterPage = () => {
     email: '',
     phone: '',
     password: '',
-    confirmPassword: '',
     address: '',
     dateOfBirth: '',
   });
@@ -50,11 +41,6 @@ const RegisterPage = () => {
   const [licenseImage, setLicenseImage] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-
-  const passwordStrength = useMemo(
-    () => (formData.password ? validatePasswordStrength(formData.password) : null),
-    [formData.password]
-  );
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -78,59 +64,12 @@ const RegisterPage = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError(null);
-
-    if (!validateRequired(formData.name) || formData.name.trim().length < 2) {
-      setError('Họ và tên phải có ít nhất 2 ký tự.');
-      return;
-    }
-    if (!validateRequired(formData.email) || !validateEmail(formData.email.trim())) {
-      setError('Vui lòng nhập địa chỉ email hợp lệ.');
-      return;
-    }
-    if (!validateRequired(formData.phone) || !validatePhone(formData.phone)) {
-      setError('Số điện thoại không hợp lệ (10–11 số, bắt đầu bằng 0 hoặc +84).');
-      return;
-    }
-    if (!validatePassword(formData.password)) {
-      setError('Mật khẩu phải có ít nhất 6 ký tự.');
-      return;
-    }
-    if (formData.password !== formData.confirmPassword) {
-      setError('Mật khẩu và xác nhận mật khẩu không khớp.');
-      return;
-    }
-    if (!validateRequired(formData.address)) {
-      setError('Vui lòng nhập địa chỉ.');
-      return;
-    }
-    const todayStr = new Date().toISOString().split('T')[0];
-    if (!validateDate(formData.dateOfBirth, null, todayStr)) {
-      setError('Vui lòng chọn ngày sinh hợp lệ (trong quá khứ).');
-      return;
-    }
-    if (!personalIdImage) {
-      setError('Vui lòng tải lên ảnh CMND/CCCD.');
-      return;
-    }
-    if (!licenseImage) {
-      setError('Vui lòng tải lên ảnh Giấy phép lái xe.');
-      return;
-    }
-
     setLoading(true);
 
     try {
-      const payload = {
-        name: formData.name.trim(),
-        email: formData.email.trim(),
-        phone: formData.phone.trim(),
-        password: formData.password,
-        address: formData.address.trim(),
-        dateOfBirth: formData.dateOfBirth,
-      };
-      await authService.register(payload, personalIdImage, licenseImage);
-      navigate('/register/success', {
-        state: { email: payload.email },
+      await authService.register(formData, personalIdImage, licenseImage);
+      navigate('/register/success', { 
+        state: { email: formData.email } 
       });
     } catch (err) {
       setError(err.response?.data?.message || 'Đăng ký thất bại. Vui lòng thử lại.');
@@ -238,21 +177,7 @@ const RegisterPage = () => {
                     required: true,
                     minLength: 6,
                   }}
-                  helperText={passwordStrength ? passwordStrength.message : 'Tối thiểu 6 ký tự, nên kết hợp chữ và số.'}
-                  icon="🔒"
-                />
-                <FormInput
-                  label="Xác nhận mật khẩu"
-                  name="confirmPassword"
-                  type="password"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  required
-                  rules={{
-                    required: true,
-                    custom: (val) => val === formData.password || 'Mật khẩu xác nhận không khớp.',
-                  }}
+                  helperText="Tối thiểu 6 ký tự, nên kết hợp chữ và số."
                   icon="🔒"
                 />
                 <FormInput

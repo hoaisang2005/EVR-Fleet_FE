@@ -1,0 +1,97 @@
+.staff-schedule-page {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  color: var(--evr-text);
+}
+
+.staff-schedule-hero {
+  background: var(--evr-hero);
+  border-radius: 26px;
+  padding: 2.6rem;
+  box-shadow: 0 24px 44px rgba(10, 37, 64, 0.12);
+  border: 1px solid var(--evr-border);
+}
+
+.staff-schedule-eyebrow {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: var(--evr-surface);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
+.staff-schedule-hero h1 {
+  margin: 1rem 0;
+  font-size: clamp(2rem, 3vw, 2.5rem);
+  font-weight: 700;
+}
+
+.staff-schedule-hero p {
+  margin: 0;
+  opacity: 0.8;
+  max-width: 520px;
+}
+
+.staff-schedule-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--evr-surface);
+  border-radius: 22px;
+  padding: 3rem;
+}
+
+.staff-schedule-form {
+  background: var(--evr-surface);
+  border-radius: 24px;
+  padding: 2rem;
+  border: 1px solid var(--evr-border);
+  box-shadow: 0 24px 44px rgba(10, 37, 64, 0.12);
+  display: grid;
+  gap: 2rem;
+}
+
+.staff-schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.4rem;
+}
+
+.staff-schedule-page .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.staff-schedule-page .form-group label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--evr-muted);
+}
+
+.staff-schedule-page .form-group select,
+.staff-schedule-page .form-group input {
+  height: 46px;
+  border-radius: 16px;
+  border: 1px solid var(--evr-input-border);
+  background: var(--evr-surface);
+  color: var(--evr-text);
+  padding: 0 1rem;
+}
+
+.staff-schedule-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .staff-schedule-hero {
+    padding: 2rem;
+  }
+}
+
+

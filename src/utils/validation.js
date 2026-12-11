@@ -17,12 +17,12 @@ export const validatePassword = (password) => {
 };
 
 export const validatePasswordStrength = (password) => {
-  if (!password) return { valid: false, level: 'empty', message: 'Vui lòng nhập mật khẩu.' };
+  if (!password) return { valid: false, message: 'Password is required' };
   if (password.length < 6) {
-    return { valid: false, level: 'weak', message: 'Mật khẩu phải có ít nhất 6 ký tự.' };
+    return { valid: false, message: 'Password must be at least 6 characters' };
   }
   if (password.length < 8) {
-    return { valid: true, level: 'fair', message: 'Nên dùng từ 8 ký tự trở lên để tăng bảo mật.' };
+    return { valid: false, message: 'Password should be at least 8 characters for better security' };
   }
   const hasUpperCase = /[A-Z]/.test(password);
   const hasLowerCase = /[a-z]/.test(password);
@@ -30,12 +30,12 @@ export const validatePasswordStrength = (password) => {
   const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
 
   if (hasUpperCase && hasLowerCase && hasNumber && hasSpecialChar) {
-    return { valid: true, level: 'strong', message: 'Mật khẩu rất mạnh.' };
+    return { valid: true, message: 'Strong password' };
   }
   if (hasUpperCase && hasLowerCase && hasNumber) {
-    return { valid: true, level: 'good', message: 'Mật khẩu tốt.' };
+    return { valid: true, message: 'Good password' };
   }
-  return { valid: true, level: 'fair', message: 'Mật khẩu trung bình — nên thêm chữ hoa, số hoặc ký tự đặc biệt.' };
+  return { valid: true, message: 'Weak password - consider adding uppercase, numbers, or special characters' };
 };
 
 export const validateRequired = (value) => {
@@ -93,7 +93,7 @@ export const validateFile = (file, options = {}) => {
   if (maxSize && file.size > maxSize) {
     return {
       valid: false,
-      message: `Dung lượng tệp không được vượt quá ${(maxSize / 1024 / 1024).toFixed(1)} MB`,
+      message: `File size must be less than ${(maxSize / 1024 / 1024).toFixed(1)}MB`,
     };
   }
 
@@ -109,7 +109,7 @@ export const validateFile = (file, options = {}) => {
     if (!isValidType) {
       return {
         valid: false,
-        message: `Chỉ hỗ trợ định dạng: ${allowedTypes.join(', ')}`,
+        message: `File type must be one of: ${allowedTypes.join(', ')}`,
       };
     }
   }
@@ -132,7 +132,7 @@ export const getValidationError = (field, value, rules) => {
 
   // Required validation
   if (rules.required && !validateRequired(value)) {
-    return rules.requiredMessage || `Vui lòng nhập ${field.toLowerCase()}.`;
+    return rules.requiredMessage || `${field} is required`;
   }
 
   // Skip other validations if field is empty and not required
@@ -142,27 +142,27 @@ export const getValidationError = (field, value, rules) => {
 
   // Email validation
   if (rules.email && !validateEmail(value)) {
-    return rules.emailMessage || 'Định dạng email không hợp lệ.';
+    return rules.emailMessage || 'Invalid email format';
   }
 
   // Phone validation
   if (rules.phone && !validatePhone(value)) {
-    return rules.phoneMessage || 'Số điện thoại không hợp lệ (10–11 số, bắt đầu bằng 0 hoặc +84).';
+    return rules.phoneMessage || 'Invalid phone number format';
   }
 
   // Password validation
   if (rules.password && !validatePassword(value)) {
-    return rules.passwordMessage || 'Mật khẩu phải có ít nhất 6 ký tự.';
+    return rules.passwordMessage || 'Password must be at least 6 characters';
   }
 
   // Min length validation
   if (rules.minLength && !validateMinLength(value, rules.minLength)) {
-    return rules.minLengthMessage || `${field} phải có ít nhất ${rules.minLength} ký tự.`;
+    return rules.minLengthMessage || `${field} must be at least ${rules.minLength} characters`;
   }
 
   // Max length validation
   if (rules.maxLength && !validateMaxLength(value, rules.maxLength)) {
-    return rules.maxLengthMessage || `${field} không được vượt quá ${rules.maxLength} ký tự.`;
+    return rules.maxLengthMessage || `${field} must not exceed ${rules.maxLength} characters`;
   }
 
   // Number validation
@@ -170,15 +170,15 @@ export const getValidationError = (field, value, rules) => {
     const numOptions = rules.number;
     if (!validateNumber(value, numOptions.min, numOptions.max)) {
       if (numOptions.min !== null && numOptions.max !== null) {
-        return numOptions.message || `${field} phải nằm trong khoảng ${numOptions.min} đến ${numOptions.max}.`;
+        return numOptions.message || `${field} must be between ${numOptions.min} and ${numOptions.max}`;
       }
       if (numOptions.min !== null) {
-        return numOptions.message || `${field} phải lớn hơn hoặc bằng ${numOptions.min}.`;
+        return numOptions.message || `${field} must be at least ${numOptions.min}`;
       }
       if (numOptions.max !== null) {
-        return numOptions.message || `${field} phải nhỏ hơn hoặc bằng ${numOptions.max}.`;
+        return numOptions.message || `${field} must be at most ${numOptions.max}`;
       }
-      return numOptions.message || `${field} phải là một số hợp lệ.`;
+      return numOptions.message || `${field} must be a valid number`;
     }
   }
 
@@ -186,7 +186,7 @@ export const getValidationError = (field, value, rules) => {
   if (rules.date) {
     const dateOptions = rules.date;
     if (!validateDate(value, dateOptions.min, dateOptions.max)) {
-      return dateOptions.message || 'Ngày không hợp lệ.';
+      return dateOptions.message || 'Invalid date';
     }
   }
 
@@ -194,7 +194,7 @@ export const getValidationError = (field, value, rules) => {
   if (rules.custom && typeof rules.custom === 'function') {
     const customResult = rules.custom(value);
     if (customResult !== true) {
-      return customResult || `${field} không hợp lệ.`;
+      return customResult || `${field} is invalid`;
     }
   }
 

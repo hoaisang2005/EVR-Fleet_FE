@@ -4,15 +4,15 @@ import { ENDPOINTS } from './api/endpoints';
 export const authService = {
   register: async (userData, personalIdImage, licenseImage) => {
     const formData = new FormData();
-    Object.keys(userData).forEach((key) => {
-      if (userData[key] !== undefined && userData[key] !== null) {
-        formData.append(key, userData[key]);
-      }
+    Object.keys(userData).forEach(key => {
+      formData.append(key, userData[key]);
     });
     if (personalIdImage) formData.append('personalIdImage', personalIdImage);
     if (licenseImage) formData.append('licenseImage', licenseImage);
-
-    return apiClient.post(ENDPOINTS.REGISTER, formData);
+    
+    return apiClient.post(ENDPOINTS.REGISTER, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
   },
 
   login: async (email, password) => {
@@ -24,14 +24,6 @@ export const authService = {
     return response;
   },
 
-  getMe: async () => {
-    return apiClient.get(ENDPOINTS.GET_ME);
-  },
-
-  resendVerification: async (email) => {
-    return apiClient.post(ENDPOINTS.RESEND_VERIFICATION, { email });
-  },
-
   logout: () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -39,14 +31,7 @@ export const authService = {
 
   getCurrentUser: () => {
     const userStr = localStorage.getItem('user');
-    if (!userStr) return null;
-    try {
-      return JSON.parse(userStr);
-    } catch {
-      localStorage.removeItem('user');
-      localStorage.removeItem('token');
-      return null;
-    }
+    return userStr ? JSON.parse(userStr) : null;
   },
 
   isAuthenticated: () => {

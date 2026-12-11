@@ -7,43 +7,8 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let active = true;
-
-    const initAuth = async () => {
-      const cachedUser = authService.getCurrentUser();
-      const hasToken = authService.isAuthenticated();
-
-      if (cachedUser) {
-        setUser(cachedUser);
-      }
-
-      if (!hasToken) {
-        if (active) setLoading(false);
-        return;
-      }
-
-      try {
-        const freshUser = await authService.getMe();
-        if (active && freshUser) {
-          setUser(freshUser);
-          localStorage.setItem('user', JSON.stringify(freshUser));
-        }
-      } catch {
-        authService.logout();
-        if (active) {
-          setUser(null);
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    };
-
-    initAuth();
-    return () => {
-      active = false;
-    };
+    setUser(authService.getCurrentUser());
+    setLoading(false);
   }, []);
 
   const login = async (email, password) => {

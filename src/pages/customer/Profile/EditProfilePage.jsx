@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
 import { userService } from '@services/user.service';
-import { validateDate, validateEmail, validatePhone, validateRequired } from '@utils/validation';
 import MainLayout from '@components/layout/MainLayout/MainLayout';
 import FormInput from '@components/forms/FormInput/FormInput';
 import LoadingSpinner from '@components/common/LoadingSpinner';
@@ -28,24 +27,14 @@ const EditProfilePage = () => {
 
   useEffect(() => {
     const fetchUser = async () => {
-      if (!currentUser?.userId) {
-        setLoading(false);
-        return;
-      }
       try {
         const userData = await userService.getUserById(currentUser.userId);
-        const rawDob = userData.dateOfBirth;
-        const formattedDob = typeof rawDob === 'string'
-          ? rawDob.split('T')[0]
-          : rawDob
-          ? new Date(rawDob).toISOString().split('T')[0]
-          : '';
         setFormData({
           name: userData.name || '',
           email: userData.email || '',
           phone: userData.phone || '',
           address: userData.address || '',
-          dateOfBirth: formattedDob,
+          dateOfBirth: userData.dateOfBirth ? userData.dateOfBirth.split('T')[0] : '',
         });
       } catch (err) {
         setError(err.response?.data?.message || 'Không thể tải thông tin hồ sơ.');
@@ -54,7 +43,9 @@ const EditProfilePage = () => {
       }
     };
 
-    fetchUser();
+    if (currentUser?.userId) {
+      fetchUser();
+    }
   }, [currentUser]);
 
   const meta = useMemo(
@@ -79,40 +70,10 @@ const EditProfilePage = () => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
-
-    if (!validateRequired(formData.name) || formData.name.trim().length < 2) {
-      setError('Họ và tên phải có ít nhất 2 ký tự.');
-      return;
-    }
-    if (!validateRequired(formData.email) || !validateEmail(formData.email.trim())) {
-      setError('Định dạng email không hợp lệ.');
-      return;
-    }
-    if (!validateRequired(formData.phone) || !validatePhone(formData.phone)) {
-      setError('Số điện thoại không hợp lệ.');
-      return;
-    }
-    if (!validateRequired(formData.address)) {
-      setError('Vui lòng nhập địa chỉ.');
-      return;
-    }
-    const todayStr = new Date().toISOString().split('T')[0];
-    if (formData.dateOfBirth && !validateDate(formData.dateOfBirth, null, todayStr)) {
-      setError('Ngày sinh phải là ngày trong quá khứ.');
-      return;
-    }
-
     setSaving(true);
 
     try {
-      const payload = {
-        name: formData.name.trim(),
-        email: formData.email.trim(),
-        phone: formData.phone.trim(),
-        address: formData.address.trim(),
-        dateOfBirth: formData.dateOfBirth || null,
-      };
-      const updatedUser = await userService.updateUser(currentUser.userId, payload);
+      const updatedUser = await userService.updateUser(currentUser.userId, formData);
       updateUser(updatedUser);
       setSuccess('Cập nhật hồ sơ thành công.');
       setTimeout(() => navigate('/profile'), 1400);

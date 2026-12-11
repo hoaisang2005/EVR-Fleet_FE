@@ -6,8 +6,6 @@ export const ENDPOINTS = {
   // Auth
   REGISTER: '/users/register',
   LOGIN: '/users/login',
-  GET_ME: '/users/me',
-  RESEND_VERIFICATION: '/users/resend-verification',
   GET_USER: (id) => `/users/${id}`,
   UPDATE_USER: (id) => `/users/${id}`,
   CHANGE_PASSWORD: (id) => `/users/${id}/password`,

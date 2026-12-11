@@ -168,7 +168,7 @@ const Header = () => {
                 <Link to="/profile" className="app-navbar__menu-item">
                   Hồ sơ cá nhân
                 </Link>
-                {(user?.role || '').toUpperCase() === USER_ROLES.CUSTOMER.toUpperCase() && (
+                {user?.role === USER_ROLES.CUSTOMER && (
                   <Link to="/dashboard/analytics" className="app-navbar__menu-item">
                     Phân tích hành trình
                   </Link>
