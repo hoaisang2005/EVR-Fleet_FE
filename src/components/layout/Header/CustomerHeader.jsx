@@ -1,13 +1,19 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
+import LogoutModal from '@components/common/LogoutModal/LogoutModal';
 
 import './CustomerHeader.css';
 
 const CustomerHeader = ({ onToggleSidebar, sidebarCollapsed }) => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-  const handleLogout = () => {
+  const handleConfirmLogout = () => {
+    setShowLogoutModal(false);
     logout();
+    navigate('/login?loggedOut=true', { replace: true });
   };
 
   const initials = (user?.name || user?.email || 'CU')
@@ -50,11 +56,17 @@ const CustomerHeader = ({ onToggleSidebar, sidebarCollapsed }) => {
             <span>{user?.name || 'Khách hàng'}</span>
             <small>{user?.email}</small>
           </div>
-          <button type="button" className="customer-header__logout" onClick={handleLogout}>
+          <button type="button" className="customer-header__logout" onClick={() => setShowLogoutModal(true)}>
             Đăng xuất
           </button>
         </div>
       </div>
+      <LogoutModal
+        isOpen={showLogoutModal}
+        user={user}
+        onCancel={() => setShowLogoutModal(false)}
+        onConfirm={handleConfirmLogout}
+      />
     </header>
   );
 };

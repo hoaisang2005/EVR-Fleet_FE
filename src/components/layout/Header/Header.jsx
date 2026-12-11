@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
 import { USER_ROLES } from '@utils/constants';
+import LogoutModal from '@components/common/LogoutModal/LogoutModal';
 
 import './Header.css';
 
@@ -11,6 +12,7 @@ const Header = () => {
   const location = useLocation();
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const userMenuRef = useRef(null);
 
@@ -54,8 +56,15 @@ const Header = () => {
   }, []);
 
   const handleLogout = () => {
+    setShowUserMenu(false);
+    setShowMobileMenu(false);
+    setShowLogoutModal(true);
+  };
+
+  const handleConfirmLogout = () => {
+    setShowLogoutModal(false);
     logout();
-    navigate('/login');
+    navigate('/login?loggedOut=true', { replace: true });
   };
 
   const navItems = useMemo(() => {
@@ -190,6 +199,12 @@ const Header = () => {
           )}
         </div>
       </div>
+      <LogoutModal
+        isOpen={showLogoutModal}
+        user={user}
+        onCancel={() => setShowLogoutModal(false)}
+        onConfirm={handleConfirmLogout}
+      />
     </header>
   );
 };

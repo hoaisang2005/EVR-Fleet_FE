@@ -39,7 +39,7 @@ const FALLBACK_MODELS = [
     name: 'VF 5 Plus',
     detail: 'SUV điện cỡ nhỏ, thiết kế trẻ trung, phù hợp đi lại hằng ngày và gia đình nhỏ.',
     priceLabel: 'Từ 499K/ngày',
-    image: '../images/model/vf5.jpg',
+    image: '/images/model/vf5.png',
   },
   {
     name: 'VF 6',
@@ -57,7 +57,7 @@ const FALLBACK_MODELS = [
     name: 'VF 8',
     detail: 'SUV điện hạng D, trang bị cao cấp, vận hành mạnh mẽ cho nhu cầu cao cấp hơn.',
     priceLabel: 'Từ 899K/ngày',
-    image: '../images/model/vf8.jpg',
+    image: '/images/model/vf8.png',
   },
   {
     name: 'VF 9',
@@ -131,17 +131,25 @@ const LandingPage = () => {
     };
 
     const fallbackImageByName = (modelName = '') => {
-      const normalized = modelName.toLowerCase().replace(/\s+/g, '');
+      const normalized = modelName.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (normalized.includes('vf3')) return '/images/model/vf3.jpg';
+      if (normalized.includes('vf5')) return '/images/model/vf5.png';
+      if (normalized.includes('vf6')) return '/images/model/vf6.jpg';
+      if (normalized.includes('vf7')) return '/images/model/vf7.jpg';
+      if (normalized.includes('vf8')) return '/images/model/vf8.png';
+      if (normalized.includes('vf9')) return '/images/model/vf9.png';
+      if (normalized.includes('vfe34') || normalized.includes('e34')) return '/images/model/vfe34.jpg';
+      if (normalized.includes('limo')) return '/images/model/vfLimoGreen.jpg';
       if (normalized.includes('urban') || normalized.includes('compact')) {
-        return '../images/vehicles/urban-compact.svg';
+        return '/images/vehicles/urban-compact.svg';
       }
       if (normalized.includes('executive') || normalized.includes('sedan')) {
-        return '../images/vehicles/executive-sedan.svg';
+        return '/images/vehicles/executive-sedan.svg';
       }
       if (normalized.includes('adventure') || normalized.includes('suv')) {
-        return '../images/vehicles/adventure-suv.svg';
+        return '/images/vehicles/adventure-suv.svg';
       }
-      return '../images/models/default-vehicle.svg';      
+      return '/images/models/default-vehicle.svg';
     };
 
     const formatPrice = (basePrice) => {

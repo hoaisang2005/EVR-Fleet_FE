@@ -6,6 +6,7 @@ import FormInput from '@components/forms/FormInput/FormInput';
 import FormFileUpload from '@components/forms/FormFileUpload/FormFileUpload';
 import ErrorMessage from '@components/common/ErrorMessage';
 import LoadingSpinner from '@components/common/LoadingSpinner';
+import { getLocalDateInputValue } from '@utils/dateTime';
 
 import './RegisterPage.css';
 
@@ -67,9 +68,12 @@ const RegisterPage = () => {
     setLoading(true);
 
     try {
-      await authService.register(formData, personalIdImage, licenseImage);
-      navigate('/register/success', { 
-        state: { email: formData.email } 
+      const createdUser = await authService.register(formData, personalIdImage, licenseImage);
+      navigate('/register/success', {
+        state: {
+          email: formData.email,
+          autoVerified: Boolean(createdUser?.emailVerified),
+        },
       });
     } catch (err) {
       setError(err.response?.data?.message || 'Đăng ký thất bại. Vui lòng thử lại.');
@@ -203,7 +207,7 @@ const RegisterPage = () => {
                   rules={{
                     required: true,
                     date: {
-                      max: new Date().toISOString().split('T')[0],
+                      max: getLocalDateInputValue(),
                     },
                   }}
                 />

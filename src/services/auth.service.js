@@ -24,6 +24,14 @@ export const authService = {
     return response;
   },
 
+  verifyOtp: async (email, otp) => {
+    return apiClient.post(ENDPOINTS.VERIFY_OTP, { email, otp });
+  },
+
+  resendOtp: async (email) => {
+    return apiClient.post(ENDPOINTS.RESEND_OTP, { email });
+  },
+
   logout: () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');

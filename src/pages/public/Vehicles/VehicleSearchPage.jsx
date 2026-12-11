@@ -4,6 +4,7 @@ import MainLayout from '@components/layout/MainLayout/MainLayout';
 import { vehicleService } from '@services/vehicle.service';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
+import { getVehicleImage as getModelImage } from '@utils/vehicleImage';
 
 import './VehicleSearchPage.css';
 
@@ -11,75 +12,6 @@ const STATUS_METADATA = {
   AVAILABLE: { label: 'Sẵn sàng', badge: 'status--available' },
   RENTED: { label: 'Đang thuê', badge: 'status--rented' },
   MAINTENANCE: { label: 'Bảo trì', badge: 'status--maintenance' },
-};
-
-/* const MODEL_IMAGE_MAP = {
-  urban: '/images/vehicles/urban-compact.svg',
-  executive: '/images/vehicles/executive-sedan.svg',
-  adventure: '/images/vehicles/adventure-suv.svg',
-  suv: '/images/vehicles/adventure-suv.svg',
-  sedan: '/images/vehicles/executive-sedan.svg',
-  compact: '/images/vehicles/urban-compact.svg',
-}; */
-
-const MODEL_IMAGE_MAP = {
-  urban: '../images/vehicles/urban-compact.svg',
-  executive: '../images/vehicles/executive-sedan.svg',
-  adventure: '../images/vehicles/adventure-suv.svg',
-  suv: '../images/vehicles/adventure-suv.svg',
-  sedan: '../images/vehicles/executive-sedan.svg',
-  compact: '../images/vehicles/urban-compact.svg',
-};
-
-const normalizeModelImage = (rawPath) => {
-  if (!rawPath) {
-    return null;
-  }
-
-  let normalized = rawPath.trim();
-  if (!normalized) {
-    return null;
-  }
-
-  if (/^data:image\//.test(normalized)) {
-    return normalized;
-  }
-
-  normalized = normalized.replace(/\\/g, '/');
-
-  if (normalized.startsWith('/public/')) {
-    normalized = normalized.replace('/public', '');
-  } else if (normalized.startsWith('public/')) {
-    normalized = normalized.replace('public', '');
-  }
-  if (!normalized.startsWith('/')) {
-    normalized = `/${normalized}`;
-  }
-  if (!/\.[a-z]{2,4}$/i.test(normalized)) {
-    normalized = `${normalized}.jpg`;
-  }
-  return normalized;
-};
-
-const getModelImage = (vehicle) => {
-  const explicit = normalizeModelImage(vehicle.model?.imageUrl);
-  if (explicit) {
-    return explicit;
-  }
-
-  const modelCode =
-    vehicle.model?.modelName ||
-    vehicle.model?.vehicleType ||
-    vehicle.model?.brand ||
-    '';
-
-  const normalized = modelCode.toLowerCase().replace(/\s+/g, '');
-  const matchedKey = Object.keys(MODEL_IMAGE_MAP).find((key) =>
-    normalized.includes(key)
-  );
-
-  // return matchedKey ? MODEL_IMAGE_MAP[matchedKey] : '/images/models/default-vehicle.svg';
-  return matchedKey ? MODEL_IMAGE_MAP[matchedKey] : '../images/models/default-vehicle.svg';
 };
 
 const VehicleSearchPage = () => {

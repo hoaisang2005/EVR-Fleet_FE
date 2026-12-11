@@ -183,6 +183,8 @@
 .vehicle-search-card__image {
   position: relative;
   padding-top: 56%;
+  background: var(--evr-hero);
+  overflow: hidden;
 }
 
 .vehicle-search-card__image img {
@@ -190,7 +192,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 0.75rem;
 }
 
 .vehicle-search-card__body {

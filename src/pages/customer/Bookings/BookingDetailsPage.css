@@ -157,7 +157,9 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: center;
   padding: 1rem;
+  display: block;
 }
 
 .booking-details__vehicle-info {
