@@ -1,4 +1,5 @@
 // Validation utility functions
+import { formatIsoToDisplay } from './dateTime';
 
 export const validateEmail = (email) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -132,7 +133,7 @@ export const getValidationError = (field, value, rules) => {
 
   // Required validation
   if (rules.required && !validateRequired(value)) {
-    return rules.requiredMessage || `${field} is required`;
+    return rules.requiredMessage || `Vui lòng nhập ${field}`;
   }
 
   // Skip other validations if field is empty and not required
@@ -185,8 +186,18 @@ export const getValidationError = (field, value, rules) => {
   // Date validation
   if (rules.date) {
     const dateOptions = rules.date;
-    if (!validateDate(value, dateOptions.min, dateOptions.max)) {
-      return dateOptions.message || 'Invalid date';
+    const dateObj = new Date(value);
+    const hasTime = typeof value === 'string' && value.includes('T');
+    if (isNaN(dateObj.getTime())) {
+      return dateOptions.message || 'Ngày giờ không hợp lệ';
+    }
+    if (dateOptions.min && dateObj < new Date(dateOptions.min)) {
+      const minText = formatIsoToDisplay(String(dateOptions.min), hasTime) || dateOptions.min;
+      return dateOptions.minMessage || dateOptions.message || `${field} phải từ ${minText} trở đi`;
+    }
+    if (dateOptions.max && dateObj > new Date(dateOptions.max)) {
+      const maxText = formatIsoToDisplay(String(dateOptions.max), hasTime) || dateOptions.max;
+      return dateOptions.maxMessage || dateOptions.message || `${field} không được vượt quá ${maxText}`;
     }
   }
 

@@ -4,6 +4,7 @@ import { adminService } from '@services/admin.service';
 import { stationService } from '@services/station.service';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
+import DateTimeInput from '@components/common/DateTimeInput/DateTimeInput';
 
 import './AdminReportsPage.css';
 
@@ -173,7 +174,7 @@ const RevenueReportPage = () => {
             </div>
             <div className="admin-report-filter">
               <label htmlFor="from">Từ ngày</label>
-              <input
+              <DateTimeInput
                 id="from"
                 name="from"
                 type="datetime-local"
@@ -192,7 +193,7 @@ const RevenueReportPage = () => {
             </div>
             <div className="admin-report-filter">
               <label htmlFor="to">Đến ngày</label>
-              <input
+              <DateTimeInput
                 id="to"
                 name="to"
                 type="datetime-local"

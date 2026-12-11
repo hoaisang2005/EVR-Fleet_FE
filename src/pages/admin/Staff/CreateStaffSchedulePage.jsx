@@ -7,6 +7,7 @@ import { stationService } from '@services/station.service';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
+import DateTimeInput from '@components/common/DateTimeInput/DateTimeInput';
 
 import './StaffSchedulePage.css';
 
@@ -144,7 +145,7 @@ const CreateStaffSchedulePage = () => {
 
               <div className="form-group">
                 <label htmlFor="shiftStart">Bắt đầu ca</label>
-                <input
+                <DateTimeInput
                   type="datetime-local"
                   id="shiftStart"
                   name="shiftStart"
@@ -156,7 +157,7 @@ const CreateStaffSchedulePage = () => {
 
               <div className="form-group">
                 <label htmlFor="shiftEnd">Kết thúc ca</label>
-                <input
+                <DateTimeInput
                   type="datetime-local"
                   id="shiftEnd"
                   name="shiftEnd"

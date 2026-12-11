@@ -8,6 +8,7 @@ import { contractService } from '@services/contract.service';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
+import DateTimeInput from '@components/common/DateTimeInput/DateTimeInput';
 import { CHARGER_TYPE_LABELS } from '@utils/constants';
 
 import './ChargingPages.css';
@@ -22,7 +23,7 @@ const formatDisplayDateTime = (raw) => {
   const d = new Date(raw);
   return Number.isNaN(d.valueOf())
     ? raw
-    : d.toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    : d.toLocaleString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 };
 
 const CreateChargingBookingPage = () => {
@@ -320,7 +321,7 @@ const CreateChargingBookingPage = () => {
 
                 <div className="evr-charging-field">
                   <label htmlFor="startTime">Bắt đầu sạc *</label>
-                  <input
+                  <DateTimeInput
                     id="startTime"
                     name="startTime"
                     type="datetime-local"
@@ -332,7 +333,7 @@ const CreateChargingBookingPage = () => {
 
                 <div className="evr-charging-field">
                   <label htmlFor="endTime">Kết thúc dự kiến *</label>
-                  <input
+                  <DateTimeInput
                     id="endTime"
                     name="endTime"
                     type="datetime-local"

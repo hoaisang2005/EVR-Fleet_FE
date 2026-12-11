@@ -4,6 +4,7 @@ import { stationService } from '@services/station.service';
 import { bookingService } from '@services/booking.service';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
+import DateTimeInput from '@components/common/DateTimeInput/DateTimeInput';
 
 import '@pages/customer/Charging/ChargingPages.css';
 
@@ -14,7 +15,7 @@ const formatDateTime = (raw) => {
   const d = new Date(raw);
   return Number.isNaN(d.valueOf())
     ? raw
-    : d.toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    : d.toLocaleString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 };
 
 const ChargingReportPage = () => {
@@ -93,7 +94,7 @@ const ChargingReportPage = () => {
             </div>
             <div className="evr-charging-field">
               <label htmlFor="repFrom">Từ ngày</label>
-              <input
+              <DateTimeInput
                 id="repFrom"
                 type="datetime-local"
                 value={filters.from}
@@ -102,7 +103,7 @@ const ChargingReportPage = () => {
             </div>
             <div className="evr-charging-field">
               <label htmlFor="repTo">Đến ngày</label>
-              <input
+              <DateTimeInput
                 id="repTo"
                 type="datetime-local"
                 value={filters.to}

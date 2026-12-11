@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getValidationError } from '@utils/validation';
+import DateTimeInput from '@components/common/DateTimeInput/DateTimeInput';
 
 const FormInput = ({
   label,
@@ -18,11 +19,19 @@ const FormInput = ({
 }) => {
   const [touched, setTouched] = useState(false);
   const [localError, setLocalError] = useState(null);
+  const [invalidDateText, setInvalidDateText] = useState(false);
+
+  const isDateType = type === 'date' || type === 'datetime-local';
+  const formatErrorMessage =
+    type === 'datetime-local'
+      ? 'Định dạng không hợp lệ (dd/mm/yyyy HH:mm)'
+      : 'Định dạng không hợp lệ (dd/mm/yyyy)';
 
   const handleBlur = (e) => {
     setTouched(true);
+    const currentValue = e?.target?.value !== undefined ? e.target.value : value;
     if (rules) {
-      const validationError = getValidationError(label || name, value, rules);
+      const validationError = getValidationError(label || name, currentValue, rules);
       setLocalError(validationError);
     }
     if (onBlur) {
@@ -38,7 +47,8 @@ const FormInput = ({
     onChange(e);
   };
 
-  const displayError = error || (touched && localError);
+  const displayError = error || (invalidDateText ? formatErrorMessage : (touched && localError));
+  const inputClassName = `form-control ${displayError ? 'is-invalid' : ''} ${touched && !displayError && value ? 'is-valid' : ''}`;
 
   return (
     <div className="mb-3">
@@ -54,18 +64,36 @@ const FormInput = ({
             {icon}
           </span>
         )}
-        <input
-          type={type}
-          className={`form-control ${displayError ? 'is-invalid' : ''} ${touched && !displayError && value ? 'is-valid' : ''}`}
-          id={name}
-          name={name}
-          value={value || ''}
-          onChange={handleChange}
-          onBlur={handleBlur}
-          placeholder={placeholder}
-          required={required}
-          {...props}
-        />
+        {isDateType ? (
+          <DateTimeInput
+            {...props}
+            type={type}
+            className={inputClassName}
+            id={name}
+            name={name}
+            value={value || ''}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            onInvalidTextChange={setInvalidDateText}
+            placeholder={placeholder}
+            required={required}
+            min={props.min ?? rules?.date?.min}
+            max={props.max ?? rules?.date?.max}
+          />
+        ) : (
+          <input
+            type={type}
+            className={inputClassName}
+            id={name}
+            name={name}
+            value={value || ''}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            placeholder={placeholder}
+            required={required}
+            {...props}
+          />
+        )}
       </div>
       {displayError && (
         <div className="invalid-feedback d-block">

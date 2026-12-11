@@ -146,7 +146,7 @@ const RespondToComplaintPage = () => {
                   <label>Ngày tạo:</label>
                   <span>
                     {complaint.createdAt
-                      ? new Date(complaint.createdAt).toLocaleString('vi-VN')
+                      ? new Date(complaint.createdAt).toLocaleString()
                       : 'N/A'}
                   </span>
                 </div>
@@ -164,7 +164,7 @@ const RespondToComplaintPage = () => {
                       <label>Thời gian phản hồi:</label>
                       <span>
                         {complaint.respondedAt
-                          ? new Date(complaint.respondedAt).toLocaleString('vi-VN')
+                          ? new Date(complaint.respondedAt).toLocaleString()
                           : 'N/A'}
                       </span>
                     </div>

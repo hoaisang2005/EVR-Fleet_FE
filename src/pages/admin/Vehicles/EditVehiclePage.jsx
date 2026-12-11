@@ -7,6 +7,7 @@ import { stationService } from '@services/station.service';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
+import DateTimeInput from '@components/common/DateTimeInput/DateTimeInput';
 
 const STATUS_OPTIONS = [
   { value: 'AVAILABLE', label: 'Available' },
@@ -239,7 +240,7 @@ const EditVehiclePage = () => {
                   <label htmlFor="lastMaintenanceDate" className="form-label">
                     Bảo dưỡng gần nhất
                   </label>
-                  <input
+                  <DateTimeInput
                     type="date"
                     className="form-control"
                     id="lastMaintenanceDate"
