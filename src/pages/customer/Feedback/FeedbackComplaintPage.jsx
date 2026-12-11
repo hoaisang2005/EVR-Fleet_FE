@@ -174,7 +174,7 @@ const FeedbackComplaintPage = () => {
   const formatDate = (dateString) => {
     if (!dateString) return '—';
     try {
-      return new Date(dateString).toLocaleDateString('vi-VN');
+      return new Date(dateString).toLocaleDateString();
     } catch {
       return '—';
     }
@@ -186,6 +186,16 @@ const FeedbackComplaintPage = () => {
     if (statusLower === 'rejected') return 'status-badge--rejected';
     return 'status-badge--pending';
   };
+
+  const contractOptions = contracts.map((contract) => ({
+    value: String(contract.contractId),
+    label: `Hợp đồng #${contract.contractId} (${contract.vehicle?.model?.modelName || 'EV'} – ${contract.vehicle?.plateNumber || '—'}) • ${formatDate(contract.startTime)} → ${formatDate(contract.endTime)}`,
+  }));
+
+  const categoryOptions = [
+    { value: 'VEHICLE', label: 'Xe' },
+    { value: 'SERVICE', label: 'Dịch vụ' },
+  ];
 
   return (
     <CustomerLayout>
@@ -222,33 +232,25 @@ const FeedbackComplaintPage = () => {
               <form onSubmit={handleFeedbackSubmit}>
                 <FormSelect
                   label="Chọn hợp đồng thuê xe"
+                  name="feedbackContractId"
                   value={feedbackForm.contractId}
                   onChange={(e) => setFeedbackForm({ ...feedbackForm, contractId: e.target.value })}
+                  options={contractOptions}
+                  placeholder={contracts.length === 0 ? 'Không có hợp đồng nào' : '-- Chọn hợp đồng --'}
                   required
-                  disabled={submitting || loading}
-                >
-                  <option value="">-- Chọn hợp đồng --</option>
-                  {contracts.length === 0 ? (
-                    <option value="" disabled>Không có hợp đồng nào</option>
-                  ) : (
-                    contracts.map((contract) => (
-                      <option key={contract.contractId} value={contract.contractId}>
-                        Hợp đồng #{contract.contractId} - {formatDate(contract.startTime)} đến {formatDate(contract.endTime)}
-                      </option>
-                    ))
-                  )}
-                </FormSelect>
+                  disabled={submitting || loading || contracts.length === 0}
+                />
 
                 <FormSelect
                   label="Danh mục"
+                  name="feedbackCategory"
                   value={feedbackForm.category}
                   onChange={(e) => setFeedbackForm({ ...feedbackForm, category: e.target.value })}
+                  options={categoryOptions}
+                  placeholder=""
                   required
                   disabled={submitting}
-                >
-                  <option value="VEHICLE">Xe</option>
-                  <option value="SERVICE">Dịch vụ</option>
-                </FormSelect>
+                />
 
                 <div className="form-group">
                   <label>Đánh giá sao *</label>
@@ -320,22 +322,14 @@ const FeedbackComplaintPage = () => {
               <form onSubmit={handleComplaintSubmit}>
                 <FormSelect
                   label="Chọn hợp đồng thuê xe"
+                  name="complaintContractId"
                   value={complaintForm.contractId}
                   onChange={(e) => setComplaintForm({ ...complaintForm, contractId: e.target.value })}
+                  options={contractOptions}
+                  placeholder={contracts.length === 0 ? 'Không có hợp đồng nào' : '-- Chọn hợp đồng --'}
                   required
-                  disabled={submitting || loading}
-                >
-                  <option value="">-- Chọn hợp đồng --</option>
-                  {contracts.length === 0 ? (
-                    <option value="" disabled>Không có hợp đồng nào</option>
-                  ) : (
-                    contracts.map((contract) => (
-                      <option key={contract.contractId} value={contract.contractId}>
-                        Hợp đồng #{contract.contractId} - {formatDate(contract.startTime)} đến {formatDate(contract.endTime)}
-                      </option>
-                    ))
-                  )}
-                </FormSelect>
+                  disabled={submitting || loading || contracts.length === 0}
+                />
 
                 <FormTextarea
                   label="Mô tả vấn đề *"

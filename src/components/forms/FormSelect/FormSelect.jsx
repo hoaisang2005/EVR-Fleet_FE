@@ -13,6 +13,7 @@ const FormSelect = ({
   helperText,
   rules,
   onBlur,
+  children,
   ...props
 }) => {
   const [touched, setTouched] = useState(false);
@@ -57,15 +58,23 @@ const FormSelect = ({
         required={required}
         {...props}
       >
-        <option value="">{placeholder}</option>
-        {options.map((option) => (
-          <option
-            key={option.value || option.id || option}
-            value={option.value || option.id || option}
-          >
-            {option.label || option.name || option}
-          </option>
-        ))}
+        {options.length > 0 ? (
+          <>
+            {placeholder && <option value="">{placeholder}</option>}
+            {options.map((option) => (
+              <option
+                key={option.value || option.id || option}
+                value={option.value || option.id || option}
+              >
+                {option.label || option.name || option}
+              </option>
+            ))}
+          </>
+        ) : children ? (
+          children
+        ) : (
+          <option value="">{placeholder}</option>
+        )}
       </select>
       {displayError && (
         <div className="invalid-feedback d-block">

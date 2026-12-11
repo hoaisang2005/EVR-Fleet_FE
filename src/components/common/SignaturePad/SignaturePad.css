@@ -1,0 +1,327 @@
+.evr-sig-pad {
+  padding: 1.15rem 1.25rem;
+  border-radius: 16px;
+  background: var(--evr-surface, #ffffff);
+  border: 1px solid var(--evr-border, #dce6ee);
+  box-shadow: 0 2px 10px rgba(15, 40, 80, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.evr-sig-pad--error {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12);
+}
+
+.evr-sig-pad--disabled {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.evr-sig-pad__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.evr-sig-pad__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.evr-sig-pad__label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--evr-muted, #475569);
+}
+
+.evr-sig-pad__status {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.evr-sig-pad__status--signed {
+  background: rgba(15, 118, 110, 0.12);
+  color: #0f766e;
+}
+
+.evr-sig-pad__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.evr-sig-pad__tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  gap: 2px;
+}
+
+.evr-sig-pad__tab {
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.3rem 0.72rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.evr-sig-pad__tab:hover:not(.evr-sig-pad__tab--active):not(:disabled) {
+  color: #0f172a;
+}
+
+.evr-sig-pad__tab--active {
+  background: #ffffff;
+  color: #0f766e;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.evr-sig-pad__clear-btn {
+  border: 1px solid #d7e3ea;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.32rem 0.8rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.evr-sig-pad__clear-btn:hover:not(:disabled) {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.evr-sig-pad__clear-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.evr-sig-pad__canvas-wrap {
+  position: relative;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fafdff 0%, #f5f9fc 100%);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.evr-sig-pad__canvas-wrap:hover {
+  border-color: #0f766e;
+}
+
+.evr-sig-pad__canvas {
+  display: block;
+  width: 100%;
+  height: 170px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.evr-sig-pad__baseline {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 34px;
+  border-bottom: 1px dashed rgba(100, 116, 139, 0.35);
+  pointer-events: none;
+}
+
+.evr-sig-pad__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.evr-sig-pad__signer-caption {
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #64748b;
+  pointer-events: none;
+}
+
+.evr-sig-pad__upload-zone {
+  position: relative;
+  min-height: 170px;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fafdff 0%, #f5f9fc 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.evr-sig-pad__upload-zone:hover,
+.evr-sig-pad__upload-zone--drag {
+  border-color: #0f766e;
+  background: #f0fdfa;
+}
+
+.evr-sig-pad__file-input {
+  display: none;
+}
+
+.evr-sig-pad__upload-prompt {
+  width: 100%;
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: #475569;
+  cursor: pointer;
+  padding: 0.75rem;
+}
+
+.evr-sig-pad__upload-prompt svg {
+  color: #0f766e;
+}
+
+.evr-sig-pad__upload-prompt strong {
+  font-size: 0.94rem;
+  color: #0f172a;
+}
+
+.evr-sig-pad__upload-prompt span {
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.evr-sig-pad__uploaded-preview {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.evr-sig-pad__uploaded-img {
+  max-width: 100%;
+  max-height: 112px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  padding: 0.4rem 0.8rem;
+}
+
+.evr-sig-pad__uploaded-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.evr-sig-pad__uploaded-name {
+  font-size: 0.8rem;
+  color: #475569;
+  font-weight: 500;
+}
+
+.evr-sig-pad__upload-btn {
+  border: 1px solid #0f766e;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f766e;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.evr-sig-pad__upload-btn:hover:not(:disabled) {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.evr-sig-pad__helper {
+  font-size: 0.84rem;
+  color: var(--evr-muted, #64748b);
+}
+
+.evr-sig-pad__error {
+  padding: 0.4rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(255, 89, 89, 0.12);
+  color: #dc2626;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* Signature Display */
+.evr-sig-preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  max-width: 260px;
+}
+
+.evr-sig-preview__img {
+  display: block;
+  max-width: 100%;
+  max-height: 76px;
+  object-fit: contain;
+}
+
+.evr-sig-preview--compact {
+  padding: 0.2rem 0.4rem;
+  max-width: 120px;
+  border-radius: 6px;
+}
+
+.evr-sig-preview--compact .evr-sig-preview__img {
+  max-height: 32px;
+}
+
+.evr-sig-text-fallback {
+  font-style: italic;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.evr-sig-empty {
+  color: #94a3b8;
+  font-size: 0.9rem;
+}

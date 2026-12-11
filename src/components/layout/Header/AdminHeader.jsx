@@ -1,15 +1,19 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
+import LogoutModal from '@components/common/LogoutModal/LogoutModal';
 
 import './AdminHeader.css';
 
 const AdminHeader = ({ sidebarCollapsed, onToggleSidebar }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-  const handleLogout = () => {
+  const handleConfirmLogout = () => {
+    setShowLogoutModal(false);
     logout();
-    navigate('/login', { replace: true });
+    navigate('/login?loggedOut=true', { replace: true });
   };
 
   return (
@@ -31,6 +35,9 @@ const AdminHeader = ({ sidebarCollapsed, onToggleSidebar }) => {
         </Link>
       </div>
       <div className="admin-header__right">
+        <Link to="/admin/contracts" className="admin-header__quicklink">
+          Hợp đồng
+        </Link>
         <Link to="/admin/reports/revenue" className="admin-header__quicklink">
           Báo cáo
         </Link>
@@ -51,11 +58,17 @@ const AdminHeader = ({ sidebarCollapsed, onToggleSidebar }) => {
             <span className="admin-header__name">{user?.name || 'Administrator'}</span>
             <span className="admin-header__role">{user?.role || 'ADMIN'}</span>
           </div>
-          <button type="button" className="admin-header__logout" onClick={handleLogout}>
+          <button type="button" className="admin-header__logout" onClick={() => setShowLogoutModal(true)}>
             Đăng xuất
           </button>
         </div>
       </div>
+      <LogoutModal
+        isOpen={showLogoutModal}
+        user={user}
+        onCancel={() => setShowLogoutModal(false)}
+        onConfirm={handleConfirmLogout}
+      />
     </header>
   );
 };

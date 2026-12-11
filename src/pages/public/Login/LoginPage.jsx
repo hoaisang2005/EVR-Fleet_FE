@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
 import MainLayout from '@components/layout/MainLayout/MainLayout';
 import FormInput from '@components/forms/FormInput/FormInput';
 import ErrorMessage from '@components/common/ErrorMessage';
+import SuccessMessage from '@components/common/SuccessMessage';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 
 import './LoginPage.css';
@@ -16,9 +17,19 @@ const heroHighlights = [
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { login } = useAuth();
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [error, setError] = useState(null);
+  const [notice, setNotice] = useState(() => {
+    if (searchParams.get('loggedOut') === 'true') {
+      return 'Bạn đã đăng xuất khỏi hệ thống thành công.';
+    }
+    if (searchParams.get('verified') === 'true') {
+      return 'Tài khoản đã được xác thực thành công! Bạn có thể đăng nhập ngay.';
+    }
+    return null;
+  });
   const [loading, setLoading] = useState(false);
 
   const handleChange = (event) => {
@@ -83,6 +94,7 @@ const LoginPage = () => {
               <p>Nhập email và mật khẩu của bạn để tiếp tục hành trình.</p>
             </div>
 
+            <SuccessMessage message={notice} onDismiss={() => setNotice(null)} />
             <ErrorMessage message={error} onDismiss={() => setError(null)} />
 
             <form className="login-card__form" onSubmit={handleSubmit} noValidate>

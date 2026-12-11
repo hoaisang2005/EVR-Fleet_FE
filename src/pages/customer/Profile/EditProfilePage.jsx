@@ -7,6 +7,7 @@ import FormInput from '@components/forms/FormInput/FormInput';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
+import { getLocalDateInputValue } from '@utils/dateTime';
 
 import './EditProfilePage.css';
 
@@ -174,7 +175,7 @@ const EditProfilePage = () => {
                         required
                         rules={{
                           required: true,
-                          date: { max: new Date().toISOString().split('T')[0] },
+                          date: { max: getLocalDateInputValue() },
                         }}
                       />
                     </div>

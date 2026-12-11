@@ -7,36 +7,17 @@ import StaffLayout from '@components/layout/StaffLayout/StaffLayout';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
+import SignaturePad, { SignatureDisplay } from '@components/common/SignaturePad/SignaturePad';
+import ContractDocument from '@components/common/ContractDocument/ContractDocument';
+import ImageUploadBox from '@components/common/ImageUploadBox/ImageUploadBox';
+import { isSignatureImage } from '@components/common/SignaturePad/signatureUtils';
+import { getVehicleImage as getModelImage } from '@utils/vehicleImage';
 
 import './ContractDetailsPage.css';
 
-const normalizeModelImage = (rawPath) => {
-  if (!rawPath) return null;
-  let normalized = rawPath.trim();
-  if (!normalized) return null;
-  if (/^data:image\//.test(normalized)) return normalized;
-  normalized = normalized.replace(/\\/g, '/');
-  if (normalized.startsWith('/public/')) normalized = normalized.replace('/public', '');
-  else if (normalized.startsWith('public/')) normalized = normalized.replace('public', '');
-  if (!normalized.startsWith('/')) normalized = `/${normalized}`;
-  if (!/\.[a-z]{2,4}$/i.test(normalized)) normalized = `${normalized}.jpg`;
-  return normalized;
-};
-
-const fallbackModelImage = (vehicle) => {
-  const modelCode = vehicle?.model?.modelName || vehicle?.model?.vehicleType || vehicle?.model?.brand || '';
-  const normalized = modelCode.toLowerCase().replace(/\s+/g, '');
-  if (normalized.includes('urban') || normalized.includes('compact')) return '/images/vehicles/urban-compact.svg';
-  if (normalized.includes('executive') || normalized.includes('sedan')) return '/images/vehicles/executive-sedan.svg';
-  if (normalized.includes('adventure') || normalized.includes('suv')) return '/images/vehicles/adventure-suv.svg';
-  return '/images/models/default-vehicle.svg';
-};
-
-const getModelImage = (vehicle) => normalizeModelImage(vehicle?.model?.imageUrl) || fallbackModelImage(vehicle);
-
 const formatDate = (dateString) => {
   if (!dateString) return '—';
-  return new Date(dateString).toLocaleDateString('vi-VN', {
+  return new Date(dateString).toLocaleDateString(undefined, {
     day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
   });
 };
@@ -48,8 +29,11 @@ const ContractDetailsPage = () => {
   const [contract, setContract] = useState(null);
   const [handoverReports, setHandoverReports] = useState([]);
   const [payments, setPayments] = useState([]);
+  const [depositPayment, setDepositPayment] = useState(null);
   const [renterSignature, setRenterSignature] = useState('');
   const [staffSignature, setStaffSignature] = useState('');
+  const [contractImage, setContractImage] = useState('');
+  const [renterIdCardImage, setRenterIdCardImage] = useState('');
   const [signing, setSigning] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -60,18 +44,27 @@ const ContractDetailsPage = () => {
       const response = await contractService.getStaffContractDetails(id);
       const loadedContract = response?.contract || response;
       setContract(loadedContract || null);
-      if (loadedContract?.user?.name) {
-        setRenterSignature((prev) => prev || loadedContract.renterSignature || loadedContract.user.name);
+      if (loadedContract?.renterSignature) {
+        setRenterSignature(loadedContract.renterSignature);
       }
-      setStaffSignature((prev) => prev || loadedContract?.staffSignature || user?.name || '');
+      if (loadedContract?.staffSignature) {
+        setStaffSignature(loadedContract.staffSignature);
+      }
+      if (loadedContract?.contractImage) {
+        setContractImage(loadedContract.contractImage);
+      }
+      if (loadedContract?.user?.personalIdImage) {
+        setRenterIdCardImage(loadedContract.user.personalIdImage);
+      }
       setHandoverReports(Array.isArray(response?.handoverReports) ? response.handoverReports : []);
       setPayments(Array.isArray(response?.payments) ? response.payments : []);
+      setDepositPayment(response?.depositPayment || null);
     } catch (err) {
       setError(err.response?.data?.message || 'Không thể tải chi tiết hợp đồng.');
     } finally {
       setLoading(false);
     }
-  }, [id, user?.name]);
+  }, [id]);
 
   useEffect(() => {
     fetchData();
@@ -81,10 +74,22 @@ const ContractDetailsPage = () => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
+    const resolvedRenterSig = renterSignature || contract?.renterSignature || '';
+    if (!resolvedRenterSig || !staffSignature) {
+      setError('Vui lòng cung cấp đầy đủ chữ ký của khách hàng và nhân viên bàn giao.');
+      return;
+    }
     setSigning(true);
     try {
-      await staffService.signContract(user.userId, id, renterSignature, staffSignature);
-      setSuccess('Đã ký và kích hoạt hợp đồng thuê xe thành công!');
+      await staffService.signContract(
+        user.userId,
+        id,
+        resolvedRenterSig,
+        staffSignature,
+        contractImage || null,
+        renterIdCardImage || null
+      );
+      setSuccess('Đã ký hợp đồng, lưu ảnh hồ sơ bàn giao & kích hoạt giao xe thành công!');
       await fetchData();
     } catch (err) {
       setError(err.response?.data?.message || 'Không thể ký hợp đồng. Vui lòng thử lại.');
@@ -172,48 +177,91 @@ const ContractDetailsPage = () => {
                     <span className="contract-details__info-label">Ngày ký</span>
                     <strong className="contract-details__info-value">{formatDate(contract.signedAt)}</strong>
                   </div>
+                  <div className="contract-details__info-item">
+                    <span className="contract-details__info-label">Chữ ký khách hàng</span>
+                    <div className="mt-1">
+                      <SignatureDisplay value={contract.renterSignature} alt="Chữ ký khách hàng" emptyText="Chưa ký" />
+                    </div>
+                  </div>
+                  <div className="contract-details__info-item">
+                    <span className="contract-details__info-label">Chữ ký nhân viên</span>
+                    <div className="mt-1">
+                      <SignatureDisplay value={contract.staffSignature} alt="Chữ ký nhân viên" emptyText="Chưa ký" />
+                    </div>
+                  </div>
                 </div>
               </div>
             </section>
 
             {!isSigned && contract.status === 'PENDING' && (
               <section className="contract-details__contract">
-                <h2>Ký &amp; Kích hoạt hợp đồng</h2>
+                <h2>Ký hợp đồng tại trạm &amp; Lưu ảnh hồ sơ giao xe</h2>
                 <div className="contract-details__contract-card">
                   <form onSubmit={handleSignContract}>
-                    <div className="contract-details__info-grid">
-                      <div className="contract-details__info-item">
-                        <label htmlFor="renterSignature" className="contract-details__info-label">Chữ ký khách hàng</label>
-                        <input
-                          id="renterSignature"
-                          type="text"
-                          className="form-control mt-1"
+                    <div style={{ display: 'grid', gap: '1rem' }}>
+                      {isSignatureImage(contract.renterSignature) ? (
+                        <div className="contract-details__info-item">
+                          <span className="contract-details__info-label">
+                            Chữ ký khách hàng (đã xác nhận)
+                          </span>
+                          <div className="mt-2">
+                            <SignatureDisplay value={contract.renterSignature} alt="Chữ ký khách hàng" />
+                          </div>
+                        </div>
+                      ) : (
+                        <SignaturePad
+                          label="Chữ ký khách hàng (ký khi đến nhận xe)"
                           value={renterSignature}
-                          onChange={(e) => setRenterSignature(e.target.value)}
+                          onChange={setRenterSignature}
                           required
+                          signerName={contract.user?.name || ''}
+                          helperText="Khách hàng ký tay trực tiếp hoặc tải chữ ký điện tử sau khi kiểm tra xe tại trạm."
                         />
-                      </div>
-                      <div className="contract-details__info-item">
-                        <label htmlFor="staffSignature" className="contract-details__info-label">Chữ ký nhân viên bàn giao</label>
-                        <input
-                          id="staffSignature"
-                          type="text"
-                          className="form-control mt-1"
-                          value={staffSignature}
-                          onChange={(e) => setStaffSignature(e.target.value)}
-                          required
+                      )}
+
+                      <SignaturePad
+                        label="Chữ ký nhân viên bàn giao"
+                        value={staffSignature}
+                        onChange={setStaffSignature}
+                        required
+                        signerName={user?.name || ''}
+                        helperText="Nhân viên trạm ký tay hoặc tải ảnh chữ ký điện tử để xác nhận bàn giao xe."
+                      />
+
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem' }}>
+                        <ImageUploadBox
+                          label="Ảnh chụp bản hợp đồng đã ký"
+                          value={contractImage}
+                          onChange={setContractImage}
+                          helperText="Tải ảnh chụp/scan bản hợp đồng giấy đã ký để lưu hồ sơ (PNG, JPG, WEBP)."
+                        />
+                        <ImageUploadBox
+                          label="Ảnh căn cước công dân (CCCD) khách hàng"
+                          value={renterIdCardImage}
+                          onChange={setRenterIdCardImage}
+                          helperText="Tải ảnh chụp CCCD đối chiếu lúc nhận xe để lưu cùng hợp đồng."
                         />
                       </div>
                     </div>
                     <div className="mt-3">
                       <button type="submit" className="btn btn-primary" disabled={signing}>
-                        {signing ? <LoadingSpinner size="sm" /> : 'Ký & Kích hoạt hợp đồng'}
+                        {signing ? <LoadingSpinner size="sm" /> : 'Xác nhận ký, lưu ảnh & Kích hoạt giao xe'}
                       </button>
                     </div>
                   </form>
                 </div>
               </section>
             )}
+
+            <section className="contract-details__contract">
+              <h2>Văn bản hợp đồng điện tử &amp; Hồ sơ đính kèm</h2>
+              <ContractDocument
+                contract={contract}
+                depositPayment={depositPayment}
+                showPrintButton
+                title={`Hợp đồng thuê xe #${contract.contractId}`}
+              />
+            </section>
 
             <section className="contract-details__contract">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>

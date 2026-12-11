@@ -42,10 +42,23 @@ export const staffService = {
     return apiClient.get(ENDPOINTS.GET_CONTRACT_HANDOVERS(contractId));
   },
 
-  signContract: async (staffId, contractId, renterSignature, staffSignature) => {
+  signContract: async (
+    staffId,
+    contractId,
+    renterSignature,
+    staffSignature,
+    contractImage = null,
+    renterIdCardImage = null
+  ) => {
     return apiClient.post(
       ENDPOINTS.SIGN_CONTRACT,
-      { contractId: Number(contractId), renterSignature, staffSignature },
+      {
+        contractId: Number(contractId),
+        renterSignature,
+        staffSignature,
+        ...(contractImage ? { contractImage } : {}),
+        ...(renterIdCardImage ? { renterIdCardImage } : {}),
+      },
       { params: { staffId } }
     );
   },

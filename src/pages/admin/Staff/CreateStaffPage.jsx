@@ -6,6 +6,7 @@ import { staffService } from '@services/staff.service';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
+import DateTimeInput from '@components/common/DateTimeInput/DateTimeInput';
 
 const CreateStaffPage = () => {
   const navigate = useNavigate();
@@ -125,7 +126,7 @@ const CreateStaffPage = () => {
               <label htmlFor="dateOfBirth" className="form-label">
                 Ngày sinh
               </label>
-              <input
+              <DateTimeInput
                 type="date"
                 className="form-control"
                 id="dateOfBirth"

@@ -5,10 +5,10 @@ import { ENDPOINTS } from './api/endpoints';
  * Direct Vehicle Rental Contract Service (replaces old vehicle booking step).
  */
 export const contractService = {
-  createContract: async (contractData, userId) => {
-    return apiClient.post(ENDPOINTS.CREATE_CONTRACT, contractData, {
-      params: { userId },
-    });
+  createContract: async (contractData, userId, depositMethod = 'E_WALLET') => {
+    const params = { userId };
+    if (depositMethod) params.depositMethod = depositMethod;
+    return apiClient.post(ENDPOINTS.CREATE_CONTRACT, contractData, { params });
   },
 
   getContract: async (id) => {
@@ -112,6 +112,17 @@ export const contractService = {
 
   getStaffContractDetails: async (contractId) => {
     return apiClient.get(ENDPOINTS.STAFF_CONTRACT_DETAILS(contractId));
+  },
+
+  getAdminContracts: async (stationId = null, status = null) => {
+    const params = {};
+    if (stationId) params.stationId = stationId;
+    if (status) params.status = status;
+    return apiClient.get(ENDPOINTS.GET_ADMIN_CONTRACTS, { params });
+  },
+
+  getAdminContractDetails: async (contractId) => {
+    return apiClient.get(ENDPOINTS.GET_ADMIN_CONTRACT_DETAILS(contractId));
   },
 
   getUserAnalytics: async (userId) => {

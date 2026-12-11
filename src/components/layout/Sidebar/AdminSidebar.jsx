@@ -27,6 +27,7 @@ const AdminSidebar = ({ collapsed }) => {
           { path: '/admin/stations', label: 'Trạm', icon: 'map-pin' },
           { path: '/admin/charging-ports', label: 'Trụ sạc', icon: 'zap' },
           { path: '/admin/vehicles', label: 'Đội xe', icon: 'truck' },
+          { path: '/admin/contracts', label: 'Hợp đồng thuê xe', icon: 'file-text' },
           { path: '/admin/staff', label: 'Nhân sự', icon: 'users' },
           { path: '/admin/users', label: 'Khách hàng', icon: 'user-check' },
           { path: '/admin/complaints', label: 'Khiếu nại', icon: 'message-square' },
@@ -152,6 +153,12 @@ const AdminSidebar = ({ collapsed }) => {
         </symbol>
         <symbol id="icon-zap" viewBox="0 0 24 24">
           <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </symbol>
+        <symbol id="icon-file-text" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <polyline points="14 2 14 8 20 8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <line x1="16" y1="13" x2="8" y2="13" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="16" y1="17" x2="8" y2="17" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </symbol>
       </svg>
     </aside>

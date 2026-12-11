@@ -187,11 +187,11 @@ const StaffReturnPage = () => {
                 <dl>
                   <div>
                     <dt>Bắt đầu</dt>
-                    <dd>{booking.startTime ? new Date(booking.startTime).toLocaleString('vi-VN') : '—'}</dd>
+                    <dd>{booking.startTime ? new Date(booking.startTime).toLocaleString() : '—'}</dd>
                   </div>
                   <div>
                     <dt>Kết thúc</dt>
-                    <dd>{booking.endTime ? new Date(booking.endTime).toLocaleString('vi-VN') : '—'}</dd>
+                    <dd>{booking.endTime ? new Date(booking.endTime).toLocaleString() : '—'}</dd>
                   </div>
                   <div>
                     <dt>Giá trị</dt>

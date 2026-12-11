@@ -117,7 +117,7 @@ const ComplaintsManagementPage = () => {
                         {complaint.status}
                       </span>
                     </td>
-                    <td>{complaint.createdAt ? new Date(complaint.createdAt).toLocaleString('vi-VN') : '—'}</td>
+                    <td>{complaint.createdAt ? new Date(complaint.createdAt).toLocaleString() : '—'}</td>
                     <td>
                       <button
                         className="btn btn-primary btn-sm"

@@ -1,0 +1,422 @@
+.evr-contract-doc-wrapper {
+  border: 1px solid var(--evr-border, #dce6ee);
+  border-radius: 16px;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+.evr-contract-doc__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1.15rem;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.evr-contract-doc__toolbar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.evr-contract-doc__toolbar-title svg {
+  color: #0f766e;
+}
+
+.evr-contract-doc__toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.evr-contract-doc__btn {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.38rem 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.evr-contract-doc__btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.evr-contract-doc__btn--primary {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+.evr-contract-doc__btn--primary:hover {
+  background: #0d9488;
+  border-color: #0d9488;
+}
+
+.evr-contract-doc__viewport {
+  padding: 1.25rem;
+}
+
+.evr-contract-doc__viewport--compact {
+  max-height: 410px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* Paper Sheet */
+.evr-contract-sheet {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.75rem 2rem;
+  color: #0f172a;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.evr-contract-sheet__head {
+  text-align: center;
+  margin-bottom: 1.4rem;
+}
+
+.evr-contract-sheet__motto-top {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.evr-contract-sheet__motto-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.evr-contract-sheet__divider-short {
+  width: 140px;
+  height: 1.5px;
+  background: #0f172a;
+  margin: 0.45rem auto 1rem;
+}
+
+.evr-contract-sheet__title {
+  margin: 0 0 0.65rem;
+  font-size: 1.22rem;
+  font-weight: 800;
+  color: #0a2540;
+  letter-spacing: 0.02em;
+}
+
+.evr-contract-sheet__meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.evr-contract-sheet__status-chip {
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.12);
+  color: #0f766e;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.evr-contract-sheet__parties {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.evr-contract-sheet__party {
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.evr-contract-sheet__party h3 {
+  margin: 0 0 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #0f766e;
+  letter-spacing: 0.05em;
+}
+
+.evr-contract-sheet__party ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.evr-contract-sheet__party li span:first-child {
+  color: #64748b;
+}
+
+.evr-contract-sheet__clause {
+  margin-bottom: 1.1rem;
+}
+
+.evr-contract-sheet__clause h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #0a2540;
+}
+
+.evr-contract-sheet__clause ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.evr-contract-sheet__spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.evr-contract-sheet__spec-grid span {
+  color: #64748b;
+}
+
+.evr-contract-sheet__pricing-box {
+  border: 1px solid #d7e3ea;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  background: #f0fdfa;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.45rem;
+}
+
+.evr-contract-sheet__pricing-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.88rem;
+}
+
+.evr-contract-sheet__pricing-row--total {
+  border-top: 1px dashed #99f6e4;
+  padding-top: 0.45rem;
+  margin-top: 0.15rem;
+  font-size: 0.96rem;
+  color: #0f766e;
+}
+
+.evr-contract-sheet__note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #475569;
+  font-style: italic;
+}
+
+.evr-contract-sheet__signatures {
+  margin-top: 1.5rem;
+  padding-top: 1.2rem;
+  border-top: 1.5px solid #e2e8f0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  text-align: center;
+}
+
+.evr-contract-sheet__sig-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.evr-contract-sheet__sig-role {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #0a2540;
+}
+
+.evr-contract-sheet__sig-sub {
+  font-size: 0.76rem;
+  color: #64748b;
+  font-style: italic;
+}
+
+.evr-contract-sheet__sig-box {
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.35rem 0;
+}
+
+.evr-contract-sheet__sig-col small {
+  font-size: 0.76rem;
+  color: #64748b;
+}
+
+/* Fullscreen Modal */
+.evr-contract-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.evr-contract-modal {
+  width: min(880px, 100%);
+  max-height: 90vh;
+  background: #f8fafc;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.evr-contract-modal__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.evr-contract-modal__content {
+  padding: 1.25rem;
+  overflow-y: auto;
+}
+
+/* Print Portal */
+.evr-contract-print-portal {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .evr-contract-sheet {
+    padding: 1.2rem 1rem;
+  }
+
+  .evr-contract-sheet__parties,
+  .evr-contract-sheet__spec-grid,
+  .evr-contract-sheet__signatures {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body.evr-printing-contract > *:not(.evr-contract-print-portal) {
+    display: none !important;
+  }
+
+  body.evr-printing-contract > .evr-contract-print-portal {
+    display: block !important;
+    background: #ffffff !important;
+  }
+
+  .evr-contract-print-portal .evr-contract-sheet {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    border-radius: 0;
+    font-size: 10.5pt;
+  }
+
+  .evr-contract-print-portal .evr-contract-sheet__signatures {
+    break-inside: avoid;
+  }
+
+  .evr-no-print {
+    display: none !important;
+  }
+}
+
+.evr-contract-sheet__attachments {
+  margin-top: 1.4rem;
+  padding-top: 1.15rem;
+  border-top: 1.5px solid #e2e8f0;
+}
+
+.evr-contract-sheet__attachments h4 {
+  margin: 0 0 0.75rem;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #0a2540;
+}
+
+.evr-contract-sheet__attachments-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.evr-contract-sheet__attachment {
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.evr-contract-sheet__attachment figcaption {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.evr-contract-sheet__attachment img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+@media (max-width: 720px) {
+  .evr-contract-sheet__attachments-grid {
+    grid-template-columns: 1fr;
+  }
+}

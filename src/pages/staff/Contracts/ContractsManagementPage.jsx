@@ -6,6 +6,7 @@ import { useAuth } from '@contexts/AuthContext';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
+import { SignatureDisplay } from '@components/common/SignaturePad/SignaturePad';
 
 import './ContractsManagementPage.css';
 
@@ -19,7 +20,7 @@ const sortByStartTime = (contracts) =>
 const formatDateTime = (dateString) => {
   if (!dateString) return '—';
   try {
-    return new Date(dateString).toLocaleString('vi-VN', {
+    return new Date(dateString).toLocaleString(undefined, {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -203,8 +204,8 @@ const ContractsManagementPage = () => {
                         <small>→ {formatDateTime(contract.endTime)}</small>
                       </div>
                     </td>
-                    <td>{contract.renterSignature || '—'}</td>
-                    <td>{contract.staffSignature || '—'}</td>
+                    <td><SignatureDisplay value={contract.renterSignature} alt="Chữ ký khách" emptyText="—" compact /></td>
+                    <td><SignatureDisplay value={contract.staffSignature} alt="Chữ ký nhân viên" emptyText="—" compact /></td>
                     <td>{formatDateTime(contract.signedAt)}</td>
                     <td>
                       <span className={`contracts-management__badge ${getStatusBadgeClass(contract.status)}`}>

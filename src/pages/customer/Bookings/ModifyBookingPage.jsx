@@ -7,6 +7,7 @@ import FormInput from '@components/forms/FormInput/FormInput';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
+import { getVehicleImage as getModelImage } from '@utils/vehicleImage';
 
 import './ModifyBookingPage.css';
 
@@ -25,68 +26,10 @@ const formatLocalDateTimeInput = (dateInput) => {
   return `${year}-${month}-${day}T${hours}:${minutes}`;
 };
 
-const normalizeModelImage = (rawPath) => {
-  if (!rawPath) {
-    return null;
-  }
-
-  let normalized = rawPath.trim();
-  if (!normalized) {
-    return null;
-  }
-
-  if (/^data:image\//.test(normalized)) {
-    return normalized;
-  }
-
-  normalized = normalized.replace(/\\/g, '/');
-
-  if (normalized.startsWith('/public/')) {
-    normalized = normalized.replace('/public', '');
-  } else if (normalized.startsWith('public/')) {
-    normalized = normalized.replace('public', '');
-  }
-
-  if (!normalized.startsWith('/')) {
-    normalized = `/${normalized}`;
-  }
-
-  if (!/\.[a-z]{2,4}$/i.test(normalized)) {
-    normalized = `${normalized}.jpg`;
-  }
-
-  return normalized;
-};
-
-const fallbackModelImage = (vehicle) => {
-  const modelCode =
-    vehicle?.model?.modelName ||
-    vehicle?.model?.vehicleType ||
-    vehicle?.model?.brand ||
-    '';
-
-  const normalized = modelCode.toLowerCase().replace(/\s+/g, '');
-
-  if (normalized.includes('urban') || normalized.includes('compact')) {
-    return '/images/vehicles/urban-compact.svg';
-  }
-  if (normalized.includes('executive') || normalized.includes('sedan')) {
-    return '/images/vehicles/executive-sedan.svg';
-  }
-  if (normalized.includes('adventure') || normalized.includes('suv')) {
-    return '/images/vehicles/adventure-suv.svg';
-  }
-
-  return '/images/models/default-vehicle.svg';
-};
-
-const getModelImage = (vehicle) =>
-  normalizeModelImage(vehicle?.model?.imageUrl) || fallbackModelImage(vehicle);
-
 const formatDate = (dateString) => {
   if (!dateString) return '—';
   const date = new Date(dateString);
-  return date.toLocaleDateString('vi-VN', {
+  return date.toLocaleDateString(undefined, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',

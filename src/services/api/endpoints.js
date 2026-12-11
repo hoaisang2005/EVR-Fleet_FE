@@ -6,6 +6,8 @@ export const ENDPOINTS = {
   // Auth
   REGISTER: '/users/register',
   LOGIN: '/users/login',
+  VERIFY_OTP: '/users/verify-otp',
+  RESEND_OTP: '/users/resend-otp',
   GET_USER: (id) => `/users/${id}`,
   UPDATE_USER: (id) => `/users/${id}`,
   CHANGE_PASSWORD: (id) => `/users/${id}/password`,
@@ -93,6 +95,8 @@ export const ENDPOINTS = {
   GET_PEAK_HOURS: '/admin/reports/peaks',
   GET_DEMAND_FORECAST: '/admin/reports/forecast',
   GET_ADMIN_PAYMENTS: '/admin/payments',
+  GET_ADMIN_CONTRACTS: '/admin/contracts',
+  GET_ADMIN_CONTRACT_DETAILS: (contractId) => `/admin/contracts/${contractId}`,
 
   // Staff
   CREATE_STAFF: '/staff',

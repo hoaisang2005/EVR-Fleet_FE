@@ -114,6 +114,8 @@ test('AppRoutes.jsx registers all core Direct Contract, Charging Station, Staff,
     '/staff/contracts',
     '/staff/bookings',
     '/admin/charging-ports',
+    '/admin/contracts',
+    '/admin/contracts/:id',
     '/admin/reports/charging',
     '/admin/customers',
     '/admin/staff/schedule/create',
@@ -122,4 +124,16 @@ test('AppRoutes.jsx registers all core Direct Contract, Charging Station, Staff,
   for (const route of requiredRoutes) {
     assert.ok(routesSrc.includes(`path="${route}"`), `Missing route in AppRoutes.jsx: ${route}`);
   }
+});
+
+test('dateTime helpers convert dd/mm/yyyy and dd/mm/yyyy HH:mm reliably', async () => {
+  const { formatIsoToDisplay, parseDisplayToIso } = await import('../src/utils/dateTime.js');
+
+  assert.equal(formatIsoToDisplay('2026-12-11', false), '11/12/2026');
+  assert.equal(formatIsoToDisplay('2026-12-11T12:30', true), '11/12/2026 12:30');
+  assert.equal(parseDisplayToIso('11/12/2026', false), '2026-12-11');
+  assert.equal(parseDisplayToIso('11/12/2026 12:30', true), '2026-12-11T12:30');
+  assert.equal(parseDisplayToIso('5/2/2026 9:05', true), '2026-02-05T09:05');
+  assert.equal(parseDisplayToIso('31/02/2026', false), null);
+  assert.equal(parseDisplayToIso('11/12/2026 25:00', true), null);
 });

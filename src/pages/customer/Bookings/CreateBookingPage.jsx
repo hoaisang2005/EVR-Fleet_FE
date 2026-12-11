@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
 import { contractService } from '@services/contract.service';
 import { vehicleService } from '@services/vehicle.service';
@@ -10,11 +10,86 @@ import FormInput from '@components/forms/FormInput/FormInput';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
+import ContractDocument from '@components/common/ContractDocument/ContractDocument';
+import { getVehicleImage as getModelImage } from '@utils/vehicleImage';
+import { formatIsoToDisplay } from '@utils/dateTime';
 
 import './CreateBookingPage.css';
 
 const DEFAULT_PRICE_PER_DAY = 250000;
 const TURNOVER_BUFFER_MS = 30 * 60 * 1000;
+const DEPOSIT_RATE = 0.3;
+const MIN_DEPOSIT = 200000;
+const MAX_DEPOSIT = 2000000;
+
+const DepositQrSvg = ({ payload }) => {
+  const size = 21;
+  const cells = [];
+  let hash = 2166136261;
+  const seedStr = payload || 'EVR-FLEET-VIETQR';
+  for (let i = 0; i < seedStr.length; i += 1) {
+    hash ^= seedStr.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  const isFinder = (r, c) => {
+    const inBox = (br, bc) => r >= br && r < br + 7 && c >= bc && c < bc + 7;
+    const drawFinder = (br, bc) => {
+      const dr = r - br;
+      const dc = c - bc;
+      if (dr === 0 || dr === 6 || dc === 0 || dc === 6) return true;
+      if (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4) return true;
+      return false;
+    };
+    if (inBox(0, 0)) return drawFinder(0, 0);
+    if (inBox(0, size - 7)) return drawFinder(0, size - 7);
+    if (inBox(size - 7, 0)) return drawFinder(size - 7, 0);
+    return null;
+  };
+
+  for (let r = 0; r < size; r += 1) {
+    for (let c = 0; c < size; c += 1) {
+      const finder = isFinder(r, c);
+      let dark = false;
+      if (finder !== null) {
+        dark = finder;
+      } else if (
+        (r === 7 && (c < 8 || c >= size - 8)) ||
+        (c === 7 && (r < 8 || r >= size - 8)) ||
+        (r === size - 8 && c < 8) ||
+        (c === size - 8 && r < 8)
+      ) {
+        dark = false;
+      } else if (r === 6 || c === 6) {
+        dark = (r + c) % 2 === 0;
+      } else {
+        const bit = Math.imul(hash ^ (r * 37 + c * 17), 2654435761) >>> 0;
+        dark = (bit & 3) !== 0 && ((bit >> 3) & 1) === 1;
+      }
+      if (dark) {
+        cells.push(<rect key={`${r}-${c}`} x={c + 2} y={r + 2} width="1" height="1" rx="0.15" />);
+      }
+    }
+  }
+
+  return (
+    <svg
+      viewBox={`0 0 ${size + 4} ${size + 4}`}
+      className="booking-create__qr-svg"
+      role="img"
+      aria-label="Mã QR thanh toán đặt cọc EVR Fleet"
+    >
+      <rect width={size + 4} height={size + 4} fill="#ffffff" rx="1.5" />
+      <g fill="#0a2540">{cells}</g>
+    </svg>
+  );
+};
+
+const calculateDepositAmount = (totalPrice) => {
+  if (!totalPrice || totalPrice <= 0) return 0;
+  const rounded = Math.round((totalPrice * DEPOSIT_RATE) / 1000) * 1000;
+  return Math.min(totalPrice, Math.max(MIN_DEPOSIT, Math.min(MAX_DEPOSIT, rounded)));
+};
 
 const formatLocalDateTimeInput = (dateInput) => {
   if (!dateInput) return '';
@@ -32,7 +107,7 @@ const formatDisplayDateTime = (dateString) => {
   if (!dateString) return '—';
   const d = new Date(dateString);
   if (Number.isNaN(d.valueOf())) return dateString;
-  return d.toLocaleString('vi-VN', {
+  return d.toLocaleString(undefined, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -41,69 +116,11 @@ const formatDisplayDateTime = (dateString) => {
   });
 };
 
-const normalizeModelImage = (rawPath) => {
-  if (!rawPath) {
-    return null;
-  }
-
-  let normalized = rawPath.trim();
-  if (!normalized) {
-    return null;
-  }
-
-  if (/^data:image\//.test(normalized)) {
-    return normalized;
-  }
-
-  normalized = normalized.replace(/\\/g, '/');
-
-  if (normalized.startsWith('/public/')) {
-    normalized = normalized.replace('/public', '');
-  } else if (normalized.startsWith('public/')) {
-    normalized = normalized.replace('public', '');
-  }
-
-  if (!normalized.startsWith('/')) {
-    normalized = `/${normalized}`;
-  }
-
-  if (!/\.[a-z]{2,4}$/i.test(normalized)) {
-    normalized = `${normalized}.jpg`;
-  }
-
-  return normalized;
-};
-
-const fallbackModelImage = (vehicle) => {
-  const modelCode =
-    vehicle?.model?.modelName ||
-    vehicle?.model?.vehicleType ||
-    vehicle?.model?.brand ||
-    '';
-
-  const normalized = modelCode.toLowerCase().replace(/\s+/g, '');
-
-  if (normalized.includes('urban') || normalized.includes('compact')) {
-    return '/images/vehicles/urban-compact.svg';
-  }
-  if (normalized.includes('executive') || normalized.includes('sedan')) {
-    return '/images/vehicles/executive-sedan.svg';
-  }
-  if (normalized.includes('adventure') || normalized.includes('suv')) {
-    return '/images/vehicles/adventure-suv.svg';
-  }
-
-  return '/images/models/default-vehicle.svg';
-};
-
-const getModelImage = (vehicle) =>
-  normalizeModelImage(vehicle?.model?.imageUrl) || fallbackModelImage(vehicle);
-
 const CONTRACT_STEPS = [
-  { title: 'Chọn trạm', description: 'Điểm nhận/trả xe thuận tiện nhất cho bạn.' },
-  { title: 'Chọn xe', description: 'Lựa chọn mẫu xe phù hợp nhu cầu di chuyển.' },
-  { title: 'Thiết lập thời gian', description: 'Chọn khung giờ nhận – trả khoa học.' },
-  { title: 'Tạo hợp đồng', description: 'Kiểm tra thông tin và khởi tạo hợp đồng thuê xe.' },
+  { title: 'Chọn trạm & xe', description: 'Chọn chi nhánh nhận/trả và mẫu xe điện phù hợp.' },
+  { title: 'Chọn lịch nhận – trả', description: 'Chọn ngày dd/mm/yyyy & giờ nhận – trả trên lịch.' },
+  { title: 'Đặt cọc giữ chỗ', description: 'Thanh toán tiền cọc 30% để nhận phiếu hẹn nhận xe.' },
+  { title: 'Ký hợp đồng tại trạm', description: 'Đến trạm kiểm tra xe, ký hợp đồng & đối chiếu CCCD.' },
 ];
 
 const CreateBookingPage = () => {
@@ -117,6 +134,9 @@ const CreateBookingPage = () => {
     startTime: '',
     endTime: '',
   });
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [termsError, setTermsError] = useState('');
+  const [createdAppointment, setCreatedAppointment] = useState(null);
   const [vehicles, setVehicles] = useState([]);
   const [stations, setStations] = useState([]);
   const [bookedSlots, setBookedSlots] = useState([]);
@@ -222,6 +242,11 @@ const CreateBookingPage = () => {
     };
   }, [formData.vehicleId]);
 
+  const selectedStation = useMemo(
+    () => stations.find((station) => station.stationId === Number(formData.stationId)),
+    [stations, formData.stationId]
+  );
+
   const selectedVehicle = useMemo(
     () => vehicles.find((vehicle) => vehicle.vehicleId === Number(formData.vehicleId)),
     [vehicles, formData.vehicleId]
@@ -262,8 +287,16 @@ const CreateBookingPage = () => {
     const exactDays = Math.floor(milliseconds / (1000 * 60 * 60 * 24));
     const remainingHours = Math.floor((milliseconds % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
     const total = duration * dailyRate;
-    return { duration, exactDays, remainingHours, total };
+    const depositAmount = calculateDepositAmount(total);
+    return { duration, exactDays, remainingHours, total, depositAmount };
   }, [formData.startTime, formData.endTime, dailyRate]);
+
+  const missingProfileFields = useMemo(() => {
+    const missing = [];
+    if (!user?.phone) missing.push('Số điện thoại');
+    if (!user?.address) missing.push('Địa chỉ');
+    return missing;
+  }, [user]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -287,6 +320,24 @@ const CreateBookingPage = () => {
     event.preventDefault();
     setError(null);
     setSuccess(null);
+    setTermsError('');
+
+    if (!formData.startTime || !formData.endTime) {
+      setError('Vui lòng chọn đầy đủ thời gian nhận xe và trả xe.');
+      return;
+    }
+
+    if (new Date(formData.endTime) <= new Date(formData.startTime)) {
+      setError('Thời gian trả xe phải sau thời gian nhận xe.');
+      return;
+    }
+
+    if (!agreedToTerms) {
+      setTermsError('Vui lòng đọc và đánh dấu đồng ý điều khoản đặt cọc & hợp đồng trước khi tiếp tục.');
+      setError('Vui lòng đánh dấu đồng ý điều khoản hợp đồng bên dưới.');
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -299,15 +350,27 @@ const CreateBookingPage = () => {
         status: 'PENDING',
       };
 
-      const created = await contractService.createContract(contractPayload, user.userId);
-      setSuccess(
-        `Tạo hợp đồng thuê xe #${created?.contractId || ''} thành công! Hợp đồng đã được chuyển thẳng tới nhân viên trạm để xác nhận & bàn giao xe.`
+      const created = await contractService.createContract(
+        contractPayload,
+        user.userId,
+        'VNPAY'
       );
-      setTimeout(() => {
-        navigate('/contracts/history');
-      }, 1500);
+      setCreatedAppointment({
+        contractId: created?.contractId,
+        startTime: formData.startTime,
+        endTime: formData.endTime,
+        stationName: selectedStation?.name || created?.station?.name || '',
+        stationAddress: selectedStation?.address || created?.station?.address || '',
+        vehicleName: selectedVehicle?.model?.modelName || created?.vehicle?.model?.modelName || 'Xe điện',
+        plateNumber: selectedVehicle?.plateNumber || created?.vehicle?.plateNumber || '',
+        depositAmount: rentalSummary.depositAmount,
+        totalPrice: rentalSummary.total,
+      });
+      setSuccess(
+        `Đã thanh toán cọc ${rentalSummary.depositAmount.toLocaleString('vi-VN')} ₫ & tạo lịch hẹn nhận xe #${created?.contractId || ''} thành công!`
+      );
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể tạo hợp đồng thuê xe. Vui lòng thử lại.');
+      setError(err.response?.data?.message || 'Không thể đặt cọc và tạo lịch hẹn nhận xe. Vui lòng thử lại.');
     } finally {
       setLoading(false);
     }
@@ -325,14 +388,69 @@ const CreateBookingPage = () => {
             <section className="booking-create__main">
               <form className="booking-create__form" onSubmit={handleSubmit}>
                 <div className="booking-create__form-header">
-                  <span>Hợp đồng thuê xe trực tiếp</span>
+                  <span>Đặt cọc &amp; Hẹn nhận xe</span>
                   <div>
-                    <h2>Khởi tạo hợp đồng thuê xe</h2>
-                    <p>Chọn trạm, xe và thời gian để tạo thẳng hợp đồng thuê xe (không cần bước booking trung gian).</p>
+                    <h2>Đặt cọc giữ xe &amp; Lịch hẹn ký hợp đồng</h2>
+                    <p>Chọn trạm, xe, thời gian và thanh toán tiền cọc giữ chỗ. Bạn sẽ ký hợp đồng chính thức cùng nhân viên và xuất trình CCCD khi nhận xe tại trạm.</p>
                   </div>
                 </div>
                 <ErrorMessage message={error} onDismiss={() => setError(null)} />
                 <SuccessMessage message={success} onDismiss={() => setSuccess(null)} />
+
+                {missingProfileFields.length > 0 && !createdAppointment && (
+                  <div className="alert alert-warning mb-0" role="alert">
+                    Hồ sơ cá nhân của bạn chưa cập nhật: <strong>{missingProfileFields.join(', ')}</strong>.{' '}
+                    <Link to="/profile/edit" className="alert-link">Cập nhật ngay</Link> để thông tin trên hợp đồng được đầy đủ.
+                  </div>
+                )}
+
+                {createdAppointment && (
+                  <div className="booking-create__appointment-card" role="status">
+                    <div className="booking-create__appointment-head">
+                      <span className="booking-create__appointment-badge">✓ Đã đặt cọc &amp; Xác nhận lịch hẹn</span>
+                      <strong>Mã hợp đồng / Lịch hẹn: #EVR-HD-{String(createdAppointment.contractId || 0).padStart(5, '0')}</strong>
+                    </div>
+                    <div className="booking-create__appointment-grid">
+                      <div>
+                        <span>Thời gian hẹn nhận xe</span>
+                        <strong>{formatIsoToDisplay(createdAppointment.startTime, true)}</strong>
+                      </div>
+                      <div>
+                        <span>Thời gian dự kiến trả xe</span>
+                        <strong>{formatIsoToDisplay(createdAppointment.endTime, true)}</strong>
+                      </div>
+                      <div>
+                        <span>Địa điểm nhận xe</span>
+                        <strong>{createdAppointment.stationName}</strong>
+                        <small>{createdAppointment.stationAddress}</small>
+                      </div>
+                      <div>
+                        <span>Tiền cọc đang giữ (HELD)</span>
+                        <strong className="text-success">{createdAppointment.depositAmount.toLocaleString('vi-VN')} ₫</strong>
+                        <small>Tự động hoàn cọc khi hoàn tất trả xe</small>
+                      </div>
+                    </div>
+                    <p className="booking-create__appointment-note">
+                      <strong>Lưu ý khi đến nhận xe:</strong> Vui lòng mang theo <strong>CCCD &amp; GPLX bản gốc</strong> để nhân viên đối chiếu, kiểm tra xe thực tế, ký hợp đồng và lưu ảnh hồ sơ bàn giao.
+                    </p>
+                    <div className="booking-create__actions">
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={() => navigate(`/contracts/${createdAppointment.contractId}`)}
+                      >
+                        Xem chi tiết phiếu hẹn &amp; hợp đồng
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline-secondary"
+                        onClick={() => navigate('/contracts/history')}
+                      >
+                        Danh sách hợp đồng của tôi
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 <div className="booking-create__grid">
                   <FormSelect
@@ -389,14 +507,17 @@ const CreateBookingPage = () => {
                     type="datetime-local"
                     value={formData.startTime}
                     onChange={handleChange}
+                    placeholder="Chọn ngày & giờ nhận xe"
                     required
+                    min={formatLocalDateTimeInput(new Date(Date.now() + 60 * 60 * 1000))}
                     rules={{
                       required: true,
                       date: {
                         min: formatLocalDateTimeInput(new Date(Date.now() + 60 * 60 * 1000)),
+                        message: 'Thời gian nhận xe phải sau thời điểm hiện tại ít nhất 1 giờ.',
                       },
                     }}
-                    helperText="Chọn thời điểm nhận xe sớm hơn ít nhất 1 giờ so với hiện tại."
+                    helperText="Bấm để chọn ngày (dd/mm/yyyy) và giờ 24h sau hiện tại ít nhất 1 giờ."
                   />
 
                   <FormInput
@@ -405,7 +526,9 @@ const CreateBookingPage = () => {
                     type="datetime-local"
                     value={formData.endTime}
                     onChange={handleChange}
+                    placeholder="Chọn ngày & giờ trả xe"
                     required
+                    min={formData.startTime || formatLocalDateTimeInput(new Date(Date.now() + 60 * 60 * 1000))}
                     rules={{
                       required: true,
                       custom: (value) => {
@@ -422,9 +545,103 @@ const CreateBookingPage = () => {
                     helperText={
                       hasValidTimeRange
                         ? 'Danh sách xe đã được tự động lọc khả dụng theo khung giờ này.'
-                        : 'Thời gian trả xe càng sớm, chi phí càng thấp. Bạn luôn có thể điều chỉnh sau.'
+                        : 'Bấm để chọn ngày & giờ trả xe. Chi phí sẽ tự động cập nhật.'
                     }
                   />
+                </div>
+
+                <ContractDocument
+                  isDraft
+                  compact
+                  showPrintButton={false}
+                  title="Xem trước Mẫu Hợp đồng & Điều khoản thuê xe"
+                  station={selectedStation}
+                  vehicle={selectedVehicle}
+                  user={user}
+                  startTime={formData.startTime}
+                  endTime={formData.endTime}
+                  dailyRate={dailyRate}
+                  totalPrice={rentalSummary.total}
+                  depositAmount={rentalSummary.depositAmount}
+                />
+
+                <div className="booking-create__deposit-box">
+                  <div className="booking-create__deposit-head">
+                    <div>
+                      <span className="booking-create__deposit-eyebrow">Bước 3 • Đặt cọc giữ xe qua mã QR (30%)</span>
+                      <h3>Quét mã QR để thanh toán tiền cọc &amp; nhận lịch hẹn</h3>
+                    </div>
+                    <strong className="booking-create__deposit-amount">
+                      {rentalSummary.depositAmount > 0
+                        ? `${rentalSummary.depositAmount.toLocaleString('vi-VN')} ₫`
+                        : 'Chọn thời gian'}
+                    </strong>
+                  </div>
+
+                  <p className="booking-create__deposit-desc">
+                    Tiền cọc được giữ an toàn (<strong>HELD</strong>) để khóa lịch xe cho bạn và <strong>hoàn lại 100%</strong> khi trả xe hoặc hủy trước lúc nhận xe. Bạn sẽ <strong>ký hợp đồng chính thức và xuất trình CCCD tại trạm</strong> khi đến nhận xe.
+                  </p>
+
+                  <div className="booking-create__qr-card">
+                    <div className="booking-create__qr-frame">
+                      <DepositQrSvg
+                        payload={`EVR-VIETQR|${user?.userId || 0}|${selectedVehicle?.plateNumber || 'EV'}|${rentalSummary.depositAmount}`}
+                      />
+                      <span className="booking-create__qr-caption">VietQR • EVR Fleet</span>
+                    </div>
+
+                    <div className="booking-create__qr-info">
+                      <div className="booking-create__qr-row">
+                        <span>Ngân hàng</span>
+                        <strong>Vietcombank (VCB)</strong>
+                      </div>
+                      <div className="booking-create__qr-row">
+                        <span>Số tài khoản</span>
+                        <strong>1038 8868 8888</strong>
+                      </div>
+                      <div className="booking-create__qr-row">
+                        <span>Chủ tài khoản</span>
+                        <strong>CONG TY CO PHAN EVR FLEET</strong>
+                      </div>
+                      <div className="booking-create__qr-row">
+                        <span>Số tiền cọc</span>
+                        <strong className="text-success">
+                          {rentalSummary.depositAmount > 0
+                            ? `${rentalSummary.depositAmount.toLocaleString('vi-VN')} ₫`
+                            : 'Chưa tính (chọn giờ thuê)'}
+                        </strong>
+                      </div>
+                      <div className="booking-create__qr-row">
+                        <span>Nội dung CK</span>
+                        <strong>
+                          {`EVR COC U${user?.userId || '0'} ${(selectedVehicle?.plateNumber || 'XE').replace(/\s+/g, '')}`}
+                        </strong>
+                      </div>
+                      <p className="booking-create__qr-hint">
+                        Mở ứng dụng ngân hàng hoặc ví điện tử bất kỳ để quét mã QR trên, sau đó bấm nút xác nhận bên dưới để nhận phiếu hẹn nhận xe.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className={`booking-create__terms${termsError ? ' booking-create__terms--error' : ''}`}>
+                  <label className="booking-create__terms-label">
+                    <input
+                      type="checkbox"
+                      checked={agreedToTerms}
+                      onChange={(e) => {
+                        setAgreedToTerms(e.target.checked);
+                        if (e.target.checked) {
+                          setTermsError('');
+                          setError(null);
+                        }
+                      }}
+                    />
+                    <span>
+                      Tôi đã đọc kỹ điều khoản hợp đồng, quy định phạt trả xe trễ hạn, đồng ý thanh toán <strong>tiền cọc giữ chỗ</strong> và sẽ mang CCCD + GPLX gốc đến trạm đúng hẹn để ký hợp đồng &amp; nhận xe.
+                    </span>
+                  </label>
+                  {termsError && <div className="booking-create__terms-error">{termsError}</div>}
                 </div>
 
                 {vehicleResetWarning && (
@@ -441,18 +658,26 @@ const CreateBookingPage = () => {
                   </div>
                 )}
 
-                <div className="booking-create__actions">
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={loading || Boolean(conflictingSlot)}
-                  >
-                    {loading ? <LoadingSpinner size="sm" /> : 'Tạo hợp đồng thuê xe'}
-                  </button>
-                  <button type="button" className="btn btn-link" onClick={() => navigate(-1)}>
-                    Trở lại
-                  </button>
-                </div>
+                {!createdAppointment && (
+                  <div className="booking-create__actions">
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={loading || Boolean(conflictingSlot)}
+                    >
+                      {loading ? (
+                        <LoadingSpinner size="sm" />
+                      ) : rentalSummary.depositAmount > 0 ? (
+                        `Tôi đã quét QR đặt cọc ${rentalSummary.depositAmount.toLocaleString('vi-VN')} ₫ & Nhận lịch hẹn`
+                      ) : (
+                        'Xác nhận đã quét QR đặt cọc & Nhận lịch hẹn'
+                      )}
+                    </button>
+                    <button type="button" className="btn btn-link" onClick={() => navigate(-1)}>
+                      Trở lại
+                    </button>
+                  </div>
+                )}
               </form>
 
               <aside className="booking-create__summary">
@@ -461,14 +686,39 @@ const CreateBookingPage = () => {
                   <div className="booking-create__summary-price">
                     <strong>{rentalSummary.total.toLocaleString('vi-VN')} ₫</strong>
                     {rentalSummary.duration > 0 && (
-                      <span>
-                        {rentalSummary.duration} ngày ({rentalSummary.exactDays} ngày {rentalSummary.remainingHours} giờ) × {dailyRate.toLocaleString('vi-VN')} ₫
-                      </span>
+                      <>
+                        <span>
+                          {rentalSummary.duration} ngày ({rentalSummary.exactDays} ngày {rentalSummary.remainingHours} giờ) × {dailyRate.toLocaleString('vi-VN')} ₫
+                        </span>
+                        <span style={{ color: '#0f766e', fontWeight: 700, marginTop: '0.25rem' }}>
+                          Tiền cọc giữ chỗ (30%): {rentalSummary.depositAmount.toLocaleString('vi-VN')} ₫
+                        </span>
+                      </>
                     )}
                   </div>
                   {rentalSummary.duration === 0 && (
                     <p className="booking-create__summary-hint">Chọn thời gian để xem giá dự kiến</p>
                   )}
+                  <div
+                    className="booking-create__late-policy"
+                    style={{
+                      marginTop: '0.75rem',
+                      padding: '0.75rem 0.9rem',
+                      borderRadius: '10px',
+                      background: 'rgba(15, 118, 110, 0.06)',
+                      border: '1px solid rgba(15, 118, 110, 0.16)',
+                      fontSize: '0.84rem',
+                      lineHeight: 1.5,
+                      color: 'var(--evr-muted)',
+                    }}
+                  >
+                    <strong style={{ color: 'var(--evr-text)', display: 'block', marginBottom: '0.25rem' }}>
+                      Quy định phụ phí trả xe chậm:
+                    </strong>
+                    <div>• Trễ 30 phút – 1 giờ: <strong>Miễn phí</strong></div>
+                    <div>• Trễ sau 2 giờ (trong vòng 24h): tối đa <strong>100.000 ₫</strong></div>
+                    <div>• Trễ quá 24 giờ: tối đa <strong>200.000 ₫</strong></div>
+                  </div>
                 </div>
               </aside>
             </section>

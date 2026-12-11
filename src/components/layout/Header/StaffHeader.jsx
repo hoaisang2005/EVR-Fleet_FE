@@ -1,10 +1,20 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
+import LogoutModal from '@components/common/LogoutModal/LogoutModal';
 
 import './StaffHeader.css';
 
 const StaffHeader = ({ onToggleSidebar, sidebarCollapsed }) => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+
+  const handleConfirmLogout = () => {
+    setShowLogoutModal(false);
+    logout();
+    navigate('/login?loggedOut=true', { replace: true });
+  };
 
   const initials = (user?.name || user?.email || 'ST')
     .split(' ')
@@ -48,11 +58,17 @@ const StaffHeader = ({ onToggleSidebar, sidebarCollapsed }) => {
             <span>{user?.name || 'Nhân viên trạm'}</span>
             <small>{user?.station?.name || 'EVR Station'}</small>
           </div>
-          <button type="button" className="staff-header__logout" onClick={logout}>
+          <button type="button" className="staff-header__logout" onClick={() => setShowLogoutModal(true)}>
             Đăng xuất
           </button>
         </div>
       </div>
+      <LogoutModal
+        isOpen={showLogoutModal}
+        user={user}
+        onCancel={() => setShowLogoutModal(false)}
+        onConfirm={handleConfirmLogout}
+      />
     </header>
   );
 };

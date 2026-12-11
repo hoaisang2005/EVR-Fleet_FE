@@ -4,62 +4,9 @@ import MainLayout from '@components/layout/MainLayout/MainLayout';
 import { vehicleService } from '@services/vehicle.service';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
+import { getVehicleImage as getModelImage } from '@utils/vehicleImage';
 
 import './AvailableVehiclesPage.css';
-
-const MODEL_IMAGE_MAP = {
-  urban: '/images/vehicles/urban-compact.svg',
-  executive: '/images/vehicles/executive-sedan.svg',
-  adventure: '/images/vehicles/adventure-suv.svg',
-  suv: '/images/vehicles/adventure-suv.svg',
-  sedan: '/images/vehicles/executive-sedan.svg',
-  compact: '/images/vehicles/urban-compact.svg',
-};
-
-const NORMALIZE_MODEL_IMAGE = (rawPath) => {
-  if (!rawPath) {
-    return null;
-  }
-
-  let normalized = rawPath.replace(/\\/g, '/').trim();
-
-  if (normalized.startsWith('/public/')) {
-    normalized = normalized.replace('/public', '');
-  } else if (normalized.startsWith('public/')) {
-    normalized = normalized.replace('public', '');
-  }
-
-  if (!normalized.startsWith('/')) {
-    normalized = `/${normalized}`;
-  }
-
-  return normalized;
-};
-
-const getModelImage = (vehicle) => {
-  const explicitImage = NORMALIZE_MODEL_IMAGE(vehicle.model?.imageUrl);
-  if (explicitImage) {
-    return explicitImage;
-  }
-
-  const modelCode =
-    vehicle.model?.modelName ||
-    vehicle.model?.vehicleType ||
-    vehicle.model?.brand ||
-    '';
-
-  const normalized = modelCode.toLowerCase().replace(/\s+/g, '');
-
-  const matchedKey = Object.keys(MODEL_IMAGE_MAP).find((key) =>
-    normalized.includes(key)
-  );
-
-  if (matchedKey) {
-    return MODEL_IMAGE_MAP[matchedKey];
-  }
-
-  return '/images/models/default-vehicle.svg';
-};
 
 const sortOptions = [
   { value: 'battery-desc', label: 'Pin cao → thấp' },
