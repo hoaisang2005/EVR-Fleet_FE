@@ -6,6 +6,8 @@ import CustomerLayout from '@components/layout/CustomerLayout/CustomerLayout';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
+import ContractDocument from '@components/common/ContractDocument/ContractDocument';
+import { getVehicleImage as getModelImage } from '@utils/vehicleImage';
 
 import './BookingDetailsPage.css';
 
@@ -18,68 +20,10 @@ const STATUS_METADATA = {
   VIOLATED: { label: 'Vi phạm', badge: 'status--denied', color: '#dc3545' },
 };
 
-const normalizeModelImage = (rawPath) => {
-  if (!rawPath) {
-    return null;
-  }
-
-  let normalized = rawPath.trim();
-  if (!normalized) {
-    return null;
-  }
-
-  if (/^data:image\//.test(normalized)) {
-    return normalized;
-  }
-
-  normalized = normalized.replace(/\\/g, '/');
-
-  if (normalized.startsWith('/public/')) {
-    normalized = normalized.replace('/public', '');
-  } else if (normalized.startsWith('public/')) {
-    normalized = normalized.replace('public', '');
-  }
-
-  if (!normalized.startsWith('/')) {
-    normalized = `/${normalized}`;
-  }
-
-  if (!/\.[a-z]{2,4}$/i.test(normalized)) {
-    normalized = `${normalized}.jpg`;
-  }
-
-  return normalized;
-};
-
-const fallbackModelImage = (vehicle) => {
-  const modelCode =
-    vehicle?.model?.modelName ||
-    vehicle?.model?.vehicleType ||
-    vehicle?.model?.brand ||
-    '';
-
-  const normalized = modelCode.toLowerCase().replace(/\s+/g, '');
-
-  if (normalized.includes('urban') || normalized.includes('compact')) {
-    return '/images/vehicles/urban-compact.svg';
-  }
-  if (normalized.includes('executive') || normalized.includes('sedan')) {
-    return '/images/vehicles/executive-sedan.svg';
-  }
-  if (normalized.includes('adventure') || normalized.includes('suv')) {
-    return '/images/vehicles/adventure-suv.svg';
-  }
-
-  return '/images/models/default-vehicle.svg';
-};
-
-const getModelImage = (vehicle) =>
-  normalizeModelImage(vehicle?.model?.imageUrl) || fallbackModelImage(vehicle);
-
 const formatDate = (dateString) => {
   if (!dateString) return '—';
   const date = new Date(dateString);
-  return date.toLocaleDateString('vi-VN', {
+  return date.toLocaleDateString(undefined, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -101,6 +45,7 @@ const BookingDetailsPage = () => {
   const { id } = useParams();
   const { user } = useAuth();
   const [contract, setContract] = useState(null);
+  const [depositPayment, setDepositPayment] = useState(null);
   const [settled, setSettled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
@@ -113,6 +58,7 @@ const BookingDetailsPage = () => {
         const details = await contractService.getContractDetails(id);
         if (details && details.contract) {
           setContract(details.contract);
+          setDepositPayment(details.depositPayment || null);
           setSettled(Boolean(details.settled));
         } else {
           const data = await contractService.getContract(id);
@@ -298,6 +244,26 @@ const BookingDetailsPage = () => {
                   <strong>{contract.totalPrice ? `${Number(contract.totalPrice).toLocaleString('vi-VN')} ₫` : '—'}</strong>
                 </div>
               </div>
+            </section>
+
+            <section className="booking-details__payment">
+              <h2>Văn bản hợp đồng điện tử &amp; Hồ sơ lưu trữ</h2>
+              {contract.status === 'PENDING' && (
+                <div className="alert alert-info mb-3" role="status">
+                  <strong>Phiếu hẹn nhận xe:</strong>{' '}
+                  {depositPayment
+                    ? `Đã đặt cọc ${Number(depositPayment.amount || 0).toLocaleString('vi-VN')} ₫ (${depositPayment.status}). `
+                    : ''}
+                  Vui lòng đến trạm <strong>{contract.station?.name}</strong> vào lúc{' '}
+                  <strong>{formatDate(contract.startTime)}</strong> mang theo <strong>CCCD &amp; GPLX gốc</strong> để kiểm tra xe, ký hợp đồng và lưu hồ sơ bàn giao.
+                </div>
+              )}
+              <ContractDocument
+                contract={contract}
+                depositPayment={depositPayment}
+                showPrintButton
+                title={`Hợp đồng thuê xe #${contract.contractId}`}
+              />
             </section>
           </div>
 
