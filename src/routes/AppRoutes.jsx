@@ -72,6 +72,8 @@ import CreateStaffSchedulePage from '@pages/admin/Staff/CreateStaffSchedulePage'
 import RevenueReportPage from '@pages/admin/Reports/RevenueReportPage';
 import ChargingReportPage from '@pages/admin/Reports/ChargingReportPage';
 import ChargingPortsManagementPage from '@pages/admin/Charging/ChargingPortsManagementPage';
+import AdminContractsPage from '@pages/admin/Contracts/AdminContractsPage';
+import AdminContractDetailsPage from '@pages/admin/Contracts/AdminContractDetailsPage';
 import UtilizationReportPage from '@pages/admin/Reports/UtilizationReportPage';
 import PeakHoursAnalysisPage from '@pages/admin/Reports/PeakHoursAnalysisPage';
 import DemandForecastPage from '@pages/admin/Reports/DemandForecastPage';
@@ -379,6 +381,22 @@ const AppRoutes = () => {
             element={
               <ProtectedRoute requiredRole={USER_ROLES.ADMIN}>
                 <ComplaintsManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/contracts"
+            element={
+              <ProtectedRoute requiredRole={USER_ROLES.ADMIN}>
+                <AdminContractsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/contracts/:id"
+            element={
+              <ProtectedRoute requiredRole={USER_ROLES.ADMIN}>
+                <AdminContractDetailsPage />
               </ProtectedRoute>
             }
           />
