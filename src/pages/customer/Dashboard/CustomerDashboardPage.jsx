@@ -8,7 +8,7 @@ import './CustomerDashboardPage.css';
 const actionCards = [
   {
     title: 'Thuê xe (Tạo hợp đồng)',
-    description: 'Chọn trạm, dòng xe điện và ký hợp đồng thuê xe trực tiếp không qua bước trung gian.',
+    description: 'Chọn trạm, dòng xe điện, đặt cọc giữ xe và hẹn ký hợp đồng trực tiếp tại quầy khi nhận xe.',
     cta: 'Tạo hợp đồng thuê xe',
     href: '/contracts/create',
     accent: 'primary',

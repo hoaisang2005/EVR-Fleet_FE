@@ -10,7 +10,6 @@ import SuccessMessage from '@components/common/SuccessMessage';
 import SignaturePad, { SignatureDisplay } from '@components/common/SignaturePad/SignaturePad';
 import ContractDocument from '@components/common/ContractDocument/ContractDocument';
 import ImageUploadBox from '@components/common/ImageUploadBox/ImageUploadBox';
-import { isSignatureImage } from '@components/common/SignaturePad/signatureUtils';
 import { getVehicleImage as getModelImage } from '@utils/vehicleImage';
 
 import './ContractDetailsPage.css';
@@ -35,6 +34,7 @@ const ContractDetailsPage = () => {
   const [contractImage, setContractImage] = useState('');
   const [renterIdCardImage, setRenterIdCardImage] = useState('');
   const [signing, setSigning] = useState(false);
+  const [justSigned, setJustSigned] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
@@ -89,8 +89,10 @@ const ContractDetailsPage = () => {
         contractImage || null,
         renterIdCardImage || null
       );
-      setSuccess('Đã ký hợp đồng, lưu ảnh hồ sơ bàn giao & kích hoạt giao xe thành công!');
+      setSuccess(`Hợp đồng #${id} đã được ký xác nhận và kích hoạt giao xe thành công!`);
       await fetchData();
+      setJustSigned(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       setError(err.response?.data?.message || 'Không thể ký hợp đồng. Vui lòng thử lại.');
     } finally {
@@ -193,31 +195,66 @@ const ContractDetailsPage = () => {
               </div>
             </section>
 
+            {/* VĂN BẢN HỢP ĐỒNG LUÔN HIỂN THỊ TRƯỚC KHI KÝ (VÀ HIỂN THỊ BẢN ĐÃ KÝ SAU KHI KÝ XONG) */}
+            <section className="contract-details__contract">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+                <h2 style={{ margin: 0 }}>
+                  {isSigned
+                    ? 'Văn bản hợp đồng đã ký xác nhận'
+                    : 'Xem trước văn bản hợp đồng trước khi ký'}
+                </h2>
+                {justSigned && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-light"
+                    onClick={() => navigate('/staff/contracts')}
+                  >
+                    Thoát về danh sách hợp đồng
+                  </button>
+                )}
+              </div>
+              <ContractDocument
+                contract={contract}
+                depositPayment={depositPayment}
+                renterSignature={renterSignature || contract.renterSignature}
+                staffSignature={staffSignature || contract.staffSignature}
+                showPrintButton
+                title={`Hợp đồng thuê xe #${contract.contractId}${isSigned ? ' (Đã ký xác nhận)' : ''}`}
+              />
+              {justSigned && (
+                <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', marginTop: '14px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => goToCreateHandover('PRE_RENTAL')}
+                  >
+                    + Lập biên bản giao xe (Pre-Rental)
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline-light"
+                    onClick={() => navigate('/staff/contracts')}
+                  >
+                    Thoát (Quay lại danh sách)
+                  </button>
+                </div>
+              )}
+            </section>
+
             {!isSigned && contract.status === 'PENDING' && (
               <section className="contract-details__contract">
                 <h2>Ký hợp đồng tại trạm &amp; Lưu ảnh hồ sơ giao xe</h2>
                 <div className="contract-details__contract-card">
                   <form onSubmit={handleSignContract}>
                     <div style={{ display: 'grid', gap: '1rem' }}>
-                      {isSignatureImage(contract.renterSignature) ? (
-                        <div className="contract-details__info-item">
-                          <span className="contract-details__info-label">
-                            Chữ ký khách hàng (đã xác nhận)
-                          </span>
-                          <div className="mt-2">
-                            <SignatureDisplay value={contract.renterSignature} alt="Chữ ký khách hàng" />
-                          </div>
-                        </div>
-                      ) : (
-                        <SignaturePad
-                          label="Chữ ký khách hàng (ký khi đến nhận xe)"
-                          value={renterSignature}
-                          onChange={setRenterSignature}
-                          required
-                          signerName={contract.user?.name || ''}
-                          helperText="Khách hàng ký tay trực tiếp hoặc tải chữ ký điện tử sau khi kiểm tra xe tại trạm."
-                        />
-                      )}
+                      <SignaturePad
+                        label="Chữ ký khách hàng (ký trực tiếp tại quầy khi nhận xe)"
+                        value={renterSignature}
+                        onChange={setRenterSignature}
+                        required
+                        signerName={contract.user?.name || ''}
+                        helperText="Khách hàng kiểm tra xe tại trạm và ký xác nhận trực tiếp tại quầy."
+                      />
 
                       <SignaturePad
                         label="Chữ ký nhân viên bàn giao"
@@ -230,16 +267,16 @@ const ContractDetailsPage = () => {
 
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem' }}>
                         <ImageUploadBox
-                          label="Ảnh chụp bản hợp đồng đã ký"
-                          value={contractImage}
-                          onChange={setContractImage}
-                          helperText="Tải ảnh chụp/scan bản hợp đồng giấy đã ký để lưu hồ sơ (PNG, JPG, WEBP)."
-                        />
-                        <ImageUploadBox
-                          label="Ảnh căn cước công dân (CCCD) khách hàng"
+                          label="Ảnh căn cước công dân (CCCD) khách hàng (tùy chọn)"
                           value={renterIdCardImage}
                           onChange={setRenterIdCardImage}
                           helperText="Tải ảnh chụp CCCD đối chiếu lúc nhận xe để lưu cùng hợp đồng."
+                        />
+                        <ImageUploadBox
+                          label="Ảnh chụp bản hợp đồng giấy (nếu ký bản cứng)"
+                          value={contractImage}
+                          onChange={setContractImage}
+                          helperText="Tùy chọn: tải ảnh chụp/scan bản hợp đồng giấy đã ký để lưu hồ sơ."
                         />
                       </div>
                     </div>
@@ -252,16 +289,6 @@ const ContractDetailsPage = () => {
                 </div>
               </section>
             )}
-
-            <section className="contract-details__contract">
-              <h2>Văn bản hợp đồng điện tử &amp; Hồ sơ đính kèm</h2>
-              <ContractDocument
-                contract={contract}
-                depositPayment={depositPayment}
-                showPrintButton
-                title={`Hợp đồng thuê xe #${contract.contractId}`}
-              />
-            </section>
 
             <section className="contract-details__contract">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>

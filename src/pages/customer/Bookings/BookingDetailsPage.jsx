@@ -284,8 +284,8 @@ const BookingDetailsPage = () => {
                   <strong>{formatDate(contract.createdAt)}</strong>
                 </div>
                 <div className="booking-details__info-item">
-                  <span>Ký điện tử</span>
-                  <strong>{contract.signedAt ? formatDate(contract.signedAt) : 'Chưa ký'}</strong>
+                  <span>Ký tại quầy nhận xe</span>
+                  <strong>{contract.signedAt ? formatDate(contract.signedAt) : 'Chờ ký tại quầy'}</strong>
                 </div>
               </div>
             </div>

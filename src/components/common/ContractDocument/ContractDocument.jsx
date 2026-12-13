@@ -279,16 +279,16 @@ const ContractSheetBody = ({
           <li>Bên A cam kết bàn giao phương tiện đúng tình trạng kỹ thuật an toàn, đầy đủ giấy tờ lưu hành và lập Biên bản bàn giao xe (Pre-Rental / Post-Rental) cùng Bên B.</li>
           <li>Bên B cam kết xuất trình CCCD &amp; Giấy phép lái xe hợp lệ khi nhận xe tại trạm, sử dụng xe đúng mục đích, tuân thủ luật giao thông và chịu trách nhiệm bồi thường nếu phát sinh hư hỏng do lỗi chủ quan.</li>
           <li>Bên B được quyền điều chỉnh thời gian hoặc hủy hợp đồng miễn phí khi hợp đồng còn ở trạng thái <strong>Chờ nhận xe (PENDING)</strong>.</li>
-          <li>Hợp đồng điện tử này có giá trị xác nhận giao dịch trên hệ thống EVR Fleet kể từ thời điểm hai bên hoàn tất ký xác nhận.</li>
+          <li>Hợp đồng có hiệu lực kể từ thời điểm hai bên đối chiếu giấy tờ và ký xác nhận trực tiếp tại quầy nhận xe EVR Fleet.</li>
         </ul>
       </section>
 
       <section className="evr-contract-sheet__signatures">
         <div className="evr-contract-sheet__sig-col">
           <span className="evr-contract-sheet__sig-role">ĐẠI DIỆN BÊN B (KHÁCH HÀNG)</span>
-          <span className="evr-contract-sheet__sig-sub">(Ký tay hoặc chữ ký điện tử)</span>
+          <span className="evr-contract-sheet__sig-sub">(Ký xác nhận tại quầy khi nhận xe)</span>
           <div className="evr-contract-sheet__sig-box">
-            <SignatureDisplay value={renterSignature} alt="Chữ ký khách hàng" emptyText="Chưa ký xác nhận" />
+            <SignatureDisplay value={renterSignature} alt="Chữ ký khách hàng" emptyText="Khách hàng ký tại quầy khi nhận xe" />
           </div>
           <strong>{user?.name || 'Khách hàng'}</strong>
           {signedAt && <small>Thời điểm ký: {formatDateTimeVi(signedAt)}</small>}
@@ -296,12 +296,12 @@ const ContractSheetBody = ({
 
         <div className="evr-contract-sheet__sig-col">
           <span className="evr-contract-sheet__sig-role">ĐẠI DIỆN BÊN A (TRẠM EVR FLEET)</span>
-          <span className="evr-contract-sheet__sig-sub">(Nhân viên ký xác nhận bàn giao)</span>
+          <span className="evr-contract-sheet__sig-sub">(Nhân viên ký xác nhận bàn giao tại trạm)</span>
           <div className="evr-contract-sheet__sig-box">
             <SignatureDisplay
               value={staffSignature}
               alt="Chữ ký nhân viên trạm"
-              emptyText={isDraft ? 'Nhân viên ký khi bàn giao xe' : 'Chờ nhân viên trạm ký'}
+              emptyText={isDraft ? 'Nhân viên ký tại quầy khi bàn giao xe' : 'Chờ nhân viên trạm ký'}
             />
           </div>
           <strong>{staff?.name || 'Đại diện trạm EVR Fleet'}</strong>
