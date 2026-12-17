@@ -27,6 +27,7 @@ const AdminSidebar = ({ collapsed }) => {
           { path: '/admin/stations', label: 'Trạm', icon: 'map-pin' },
           { path: '/admin/charging-ports', label: 'Trụ sạc', icon: 'zap' },
           { path: '/admin/vehicles', label: 'Đội xe', icon: 'truck' },
+          { path: '/admin/vehicle-lifecycle', label: 'Tình trạng & Vòng đời xe', icon: 'activity' },
           { path: '/admin/contracts', label: 'Hợp đồng thuê xe', icon: 'file-text' },
           { path: '/admin/staff', label: 'Nhân sự', icon: 'users' },
           { path: '/admin/users', label: 'Khách hàng', icon: 'user-check' },

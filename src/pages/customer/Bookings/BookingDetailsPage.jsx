@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { contractService } from '@services/contract.service';
+import { vehicleLifecycleService } from '@services/vehicleLifecycle.service';
 import { useAuth } from '@contexts/AuthContext';
 import CustomerLayout from '@components/layout/CustomerLayout/CustomerLayout';
 import LoadingSpinner from '@components/common/LoadingSpinner';
@@ -46,6 +47,7 @@ const BookingDetailsPage = () => {
   const { user } = useAuth();
   const [contract, setContract] = useState(null);
   const [depositPayment, setDepositPayment] = useState(null);
+  const [lifecycle, setLifecycle] = useState(null);
   const [settled, setSettled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
@@ -64,6 +66,8 @@ const BookingDetailsPage = () => {
           const data = await contractService.getContract(id);
           setContract(data);
         }
+        const lc = await vehicleLifecycleService.getContractLifecycle(id).catch(() => null);
+        setLifecycle(lc);
       } catch (err) {
         setError(err.response?.data?.message || 'Không thể tải chi tiết hợp đồng.');
       } finally {
@@ -224,7 +228,7 @@ const BookingDetailsPage = () => {
             </section>
 
             <section className="booking-details__payment">
-              <h2>Thông tin thanh toán</h2>
+              <h2>Thông tin thanh toán &amp; Tiền cọc</h2>
               <div className="booking-details__payment-card">
                 <div className="booking-details__payment-row">
                   <span>Giá thuê/ngày</span>
@@ -240,9 +244,50 @@ const BookingDetailsPage = () => {
                 </div>
                 <div className="booking-details__payment-divider" />
                 <div className="booking-details__payment-row booking-details__payment-row--total">
-                  <span>Tổng chi phí</span>
+                  <span>Tổng chi phí thuê</span>
                   <strong>{contract.totalPrice ? `${Number(contract.totalPrice).toLocaleString('vi-VN')} ₫` : '—'}</strong>
                 </div>
+                {depositPayment && (
+                  <>
+                    <div className="booking-details__payment-row">
+                      <span>
+                        Tiền cọc giữ xe (30%) •{' '}
+                        <em>
+                          {depositPayment.status === 'HELD'
+                            ? 'Đang giữ cọc'
+                            : depositPayment.status === 'REFUNDED'
+                              ? 'Đã hoàn cọc 100%'
+                              : depositPayment.status === 'FORFEITED'
+                                ? 'Đã khấu trừ'
+                                : depositPayment.status}
+                        </em>
+                      </span>
+                      <strong className="text-success">
+                        {Number(depositPayment.amount || 0).toLocaleString('vi-VN')} ₫
+                      </strong>
+                    </div>
+                    {depositPayment.transactionRef && (
+                      <div className="booking-details__payment-row">
+                        <span>Mã giao dịch cọc</span>
+                        <strong>{depositPayment.transactionRef}</strong>
+                      </div>
+                    )}
+                    {depositPayment.status === 'HELD' && contract.totalPrice != null && (
+                      <div className="booking-details__payment-row">
+                        <span>Thực chi thêm dự kiến (nếu đối trừ cọc khi trả xe)</span>
+                        <strong>
+                          {Math.max(0, Number(contract.totalPrice) - Number(depositPayment.amount || 0)).toLocaleString('vi-VN')} ₫
+                        </strong>
+                      </div>
+                    )}
+                    {depositPayment.refundDate && (
+                      <div className="booking-details__payment-row">
+                        <span>Thời điểm hoàn cọc</span>
+                        <strong>{formatDate(depositPayment.refundDate)}</strong>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             </section>
 
@@ -265,6 +310,37 @@ const BookingDetailsPage = () => {
                 title={`Hợp đồng thuê xe #${contract.contractId}`}
               />
             </section>
+
+            {lifecycle &&
+              ((lifecycle.inspectionReports?.length || 0) > 0 || (lifecycle.damages?.length || 0) > 0) && (
+                <section className="booking-details__payment">
+                  <h2>Biên bản bàn giao / Trả xe &amp; Hồ sơ tình trạng liên quan</h2>
+                  <div className="booking-details__payment-card">
+                    {lifecycle.inspectionReports?.length > 0 && (
+                      <div className="mb-3">
+                        <strong className="d-block mb-2">Biên bản kiểm tra ({lifecycle.inspectionReports.length}):</strong>
+                        {lifecycle.inspectionReports.map((r) => (
+                          <div key={r.reportId} className="border rounded p-2 mb-2 small bg-light">
+                            <strong>{r.reportType === 'PRE_RENTAL' ? 'Bàn giao xe (Pre-Rental)' : 'Nhận lại xe (Post-Rental)'}</strong>{' '}
+                            · {formatDate(r.reportTime)} · Pin: {r.battery ?? '—'}% · ODO: {r.mileage ?? '—'} km
+                            <div>{r.damageDescription || r.exteriorNotes || 'Không ghi nhận bất thường.'}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {lifecycle.damages?.length > 0 && (
+                      <div>
+                        <strong className="d-block mb-2">Hồ sơ lỗi liên quan hợp đồng ({lifecycle.damages.length}):</strong>
+                        {lifecycle.damages.map((d) => (
+                          <div key={d.damageId} className="border rounded p-2 mb-2 small">
+                            <code>{d.damageCode}</code> · <strong>{d.location}</strong> ({d.status}) — {d.description}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )}
           </div>
 
           <aside className="booking-details__sidebar">
@@ -284,8 +360,8 @@ const BookingDetailsPage = () => {
                   <strong>{formatDate(contract.createdAt)}</strong>
                 </div>
                 <div className="booking-details__info-item">
-                  <span>Ký tại quầy nhận xe</span>
-                  <strong>{contract.signedAt ? formatDate(contract.signedAt) : 'Chờ ký tại quầy'}</strong>
+                  <span>Ký điện tử</span>
+                  <strong>{contract.signedAt ? formatDate(contract.signedAt) : 'Chưa ký'}</strong>
                 </div>
               </div>
             </div>

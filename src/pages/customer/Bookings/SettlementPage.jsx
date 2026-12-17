@@ -2,33 +2,57 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { contractService } from '@services/contract.service';
 import { useAuth } from '@contexts/AuthContext';
+import CustomerLayout from '@components/layout/CustomerLayout/CustomerLayout';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
+
+const PAYMENT_METHODS = [
+  { value: 'VNPAY', label: 'Chuyển khoản VietQR / VNPay' },
+  { value: 'E_WALLET', label: 'Ví điện tử (MoMo / ZaloPay)' },
+  { value: 'CASH', label: 'Tiền mặt tại trạm' },
+  { value: 'CARD', label: 'Thẻ ngân hàng (POS)' },
+];
+
+const DEPOSIT_STATUS_LABELS = {
+  HELD: 'Đang giữ cọc (sẽ hoàn lại 100% khi hoàn tất)',
+  REFUNDED: 'Đã hoàn cọc 100%',
+  FORFEITED: 'Đã khấu trừ vào chi phí phát sinh',
+};
 
 const SettlementPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [booking, setBooking] = useState(null);
+  const [contract, setContract] = useState(null);
+  const [depositPayment, setDepositPayment] = useState(null);
+  const [settled, setSettled] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('VNPAY');
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
 
   useEffect(() => {
-    const fetchBooking = async () => {
+    const fetchContract = async () => {
       try {
-        const data = await contractService.getContract(id);
-        setBooking(data);
+        const details = await contractService.getContractDetails(id);
+        if (details?.contract) {
+          setContract(details.contract);
+          setDepositPayment(details.depositPayment || null);
+          setSettled(Boolean(details.settled));
+        } else {
+          const data = await contractService.getContract(id);
+          setContract(data);
+        }
       } catch (err) {
-        setError(err.response?.data?.message || 'Failed to load booking details');
+        setError(err.response?.data?.message || 'Không thể tải thông tin hợp đồng.');
       } finally {
         setLoading(false);
       }
     };
 
-    fetchBooking();
+    fetchContract();
   }, [id]);
 
   const handleSettle = async () => {
@@ -37,99 +61,135 @@ const SettlementPage = () => {
     setProcessing(true);
 
     try {
-      await contractService.settleContract(id, user.userId);
-      setSuccess('Tất toán hợp đồng thành công!');
+      const result = await contractService.settleContract(id, user.userId, paymentMethod);
+      setSettled(true);
+      setSuccess(
+        result?.alreadySettled
+          ? 'Hợp đồng này đã được thanh toán đủ trước đó!'
+          : 'Tất toán hợp đồng thành công! Đang chuyển về lịch sử hợp đồng...'
+      );
       setTimeout(() => {
         navigate('/contracts/history');
       }, 1500);
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to complete settlement');
+      setError(err.response?.data?.message || 'Không thể hoàn tất tất toán hợp đồng.');
     } finally {
       setProcessing(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="container mt-5">
-        <div className="d-flex justify-content-center">
-          <LoadingSpinner />
-        </div>
-      </div>
-    );
-  }
-
-  if (error && !booking) {
-    return (
-      <div className="container mt-5">
-        <ErrorMessage message={error} />
-      </div>
-    );
-  }
+  const totalRental = Number(contract?.totalPrice || 0);
+  const depositAmount = Number(depositPayment?.amount || 0);
 
   return (
-    <div className="container mt-5">
-      <div className="row">
-        <div className="col-md-8 mx-auto">
-          <div className="card shadow">
-            <div className="card-header">
-              <h3>Settlement</h3>
-            </div>
-            <div className="card-body">
-              <ErrorMessage message={error} onDismiss={() => setError(null)} />
-              <SuccessMessage message={success} onDismiss={() => setSuccess(null)} />
-              {booking && (
-                <>
-                  <h5 className="mb-3">Thông tin tất toán hợp đồng</h5>
-                  <div className="row mb-3">
-                    <div className="col-sm-4">
-                      <strong>Mã hợp đồng:</strong>
+    <CustomerLayout>
+      <div className="container py-4">
+        <div className="row">
+          <div className="col-lg-8 mx-auto">
+            {loading ? (
+              <div className="d-flex justify-content-center py-5">
+                <LoadingSpinner />
+              </div>
+            ) : !contract ? (
+              <ErrorMessage message={error || 'Không tìm thấy hợp đồng.'} />
+            ) : (
+              <div className="card shadow-sm border-0" style={{ borderRadius: '20px', overflow: 'hidden' }}>
+                <div className="card-header bg-white py-3 px-4 border-bottom">
+                  <span className="text-uppercase fw-bold" style={{ fontSize: '0.75rem', color: '#0f766e', letterSpacing: '0.08em' }}>
+                    Quyết toán hợp đồng thuê xe
+                  </span>
+                  <h3 className="mb-0 mt-1">Tất toán Hợp đồng #{contract.contractId}</h3>
+                </div>
+                <div className="card-body p-4">
+                  <ErrorMessage message={error} onDismiss={() => setError(null)} />
+                  <SuccessMessage message={success} onDismiss={() => setSuccess(null)} />
+
+                  <div className="list-group list-group-flush mb-4">
+                    <div className="list-group-item d-flex justify-content-between px-0">
+                      <span className="text-muted">Phương tiện</span>
+                      <strong>
+                        {contract.vehicle?.model?.modelName || contract.vehicle?.model?.name || 'Xe điện'} —{' '}
+                        {contract.vehicle?.plateNumber || 'N/A'}
+                      </strong>
                     </div>
-                    <div className="col-sm-8">#{booking.contractId}</div>
+                    <div className="list-group-item d-flex justify-content-between px-0">
+                      <span className="text-muted">Chi nhánh nhận / trả</span>
+                      <strong>{contract.station?.name || '—'}</strong>
+                    </div>
+                    <div className="list-group-item d-flex justify-content-between px-0">
+                      <span className="text-muted">Tổng chi phí thuê xe</span>
+                      <strong style={{ fontSize: '1.1rem', color: '#0a2540' }}>
+                        {totalRental.toLocaleString('vi-VN')} ₫
+                      </strong>
+                    </div>
+                    {depositPayment && (
+                      <div className="list-group-item d-flex justify-content-between px-0">
+                        <span className="text-muted">
+                          Tiền cọc (30% — {DEPOSIT_STATUS_LABELS[depositPayment.status] || depositPayment.status})
+                        </span>
+                        <strong className="text-success">{depositAmount.toLocaleString('vi-VN')} ₫</strong>
+                      </div>
+                    )}
                   </div>
-                  <div className="row mb-3">
-                    <div className="col-sm-4">
-                      <strong>Vehicle:</strong>
+
+                  {settled ? (
+                    <div className="alert alert-success mb-4" role="status">
+                      ✓ Hợp đồng này đã được thanh toán đủ. Bạn không cần thanh toán thêm.
                     </div>
-                    <div className="col-sm-8">
-                      {booking.vehicle?.model?.name || 'N/A'} - {booking.vehicle?.plateNumber || 'N/A'}
-                    </div>
-                  </div>
-                  <div className="row mb-3">
-                    <div className="col-sm-4">
-                      <strong>Total Price:</strong>
-                    </div>
-                    <div className="col-sm-8">
-                      {booking.totalPrice ? booking.totalPrice.toLocaleString('vi-VN') : 'N/A'} VND
-                    </div>
-                  </div>
-                  <div className="alert alert-info mt-4">
-                    <strong>Payment Method:</strong> Please select your payment method and complete the settlement.
-                  </div>
-                  <div className="d-flex gap-2 mt-4">
+                  ) : (
+                    <>
+                      <div className="mb-4">
+                        <label htmlFor="settlement-method" className="form-label fw-semibold">
+                          Chọn phương thức thanh toán
+                        </label>
+                        <select
+                          id="settlement-method"
+                          className="form-select"
+                          value={paymentMethod}
+                          onChange={(e) => setPaymentMethod(e.target.value)}
+                          disabled={processing}
+                        >
+                          {PAYMENT_METHODS.map((m) => (
+                            <option key={m.value} value={m.value}>
+                              {m.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="alert alert-info small mb-4">
+                        Phụ phí trả xe trễ hạn (nếu có) sẽ được hệ thống tự động tính theo Điều 4 Hợp đồng. Tiền cọc giữ chỗ được hoàn lại 100% khi bàn giao xe nguyên vẹn theo biên bản <strong>POST_RENTAL</strong>.
+                      </div>
+                    </>
+                  )}
+
+                  <div className="d-flex gap-2 flex-wrap">
+                    {!settled && (
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handleSettle}
+                        disabled={processing}
+                      >
+                        {processing ? <LoadingSpinner size="sm" /> : 'Xác nhận thanh toán & Tất toán'}
+                      </button>
+                    )}
                     <button
-                      className="btn btn-primary"
-                      onClick={handleSettle}
-                      disabled={processing}
-                    >
-                      {processing ? <LoadingSpinner size="sm" /> : 'Complete Settlement'}
-                    </button>
-                    <button
-                      className="btn btn-secondary"
+                      type="button"
+                      className="btn btn-outline-secondary"
                       onClick={() => navigate(`/contracts/${id}`)}
                     >
-                      Cancel
+                      Quay lại chi tiết hợp đồng
                     </button>
                   </div>
-                </>
-              )}
-            </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
-    </div>
+    </CustomerLayout>
   );
 };
 
 export default SettlementPage;
-

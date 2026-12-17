@@ -326,7 +326,7 @@ const BookingHistoryPage = () => {
                     <div className="booking-history__tags">
                       <span>Xe điện</span>
                       {contract.vehicle?.model?.brand && <span>{contract.vehicle.model.brand}</span>}
-                      <span>{contract.signedAt ? 'Đã ký tại quầy' : 'Chờ ký tại trạm'}</span>
+                      <span>{contract.signedAt ? 'Đã ký điện tử' : 'Chờ ký tại trạm'}</span>
                     </div>
                     <div className="booking-history__actions">
                       <Link to={`/contracts/${contract.contractId}`} className="btn btn-outline-primary btn-sm">

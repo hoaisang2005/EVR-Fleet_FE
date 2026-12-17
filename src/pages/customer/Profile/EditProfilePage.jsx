@@ -7,6 +7,7 @@ import FormInput from '@components/forms/FormInput/FormInput';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
+import ImageUploadBox from '@components/common/ImageUploadBox/ImageUploadBox';
 import { getLocalDateInputValue } from '@utils/dateTime';
 
 import './EditProfilePage.css';
@@ -20,6 +21,8 @@ const EditProfilePage = () => {
     phone: '',
     address: '',
     dateOfBirth: '',
+    personalIdImage: '',
+    licenseImage: '',
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -35,7 +38,9 @@ const EditProfilePage = () => {
           email: userData.email || '',
           phone: userData.phone || '',
           address: userData.address || '',
-          dateOfBirth: userData.dateOfBirth ? userData.dateOfBirth.split('T')[0] : '',
+          dateOfBirth: userData.dateOfBirth ? String(userData.dateOfBirth).split('T')[0] : '',
+          personalIdImage: userData.personalIdImage || '',
+          licenseImage: userData.licenseImage || '',
         });
       } catch (err) {
         setError(err.response?.data?.message || 'Không thể tải thông tin hồ sơ.');
@@ -62,7 +67,13 @@ const EditProfilePage = () => {
   );
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setError(null);
+    setSuccess(null);
+  };
+
+  const handleDocumentChange = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
     setError(null);
     setSuccess(null);
   };
@@ -130,6 +141,14 @@ const EditProfilePage = () => {
                     <li>
                       <span>Ngày sinh</span>
                       <strong>{formData.dateOfBirth ? 'Đã cập nhật' : 'Chưa cập nhật'}</strong>
+                    </li>
+                    <li>
+                      <span>Ảnh CCCD / CMND</span>
+                      <strong>{formData.personalIdImage ? 'Đã tải lên' : 'Chưa tải lên'}</strong>
+                    </li>
+                    <li>
+                      <span>Ảnh Bằng lái xe</span>
+                      <strong>{formData.licenseImage ? 'Đã tải lên' : 'Chưa tải lên'}</strong>
                     </li>
                     <li>
                       <span>Email đăng nhập</span>
@@ -213,6 +232,29 @@ const EditProfilePage = () => {
                         required
                         rules={{ required: true }}
                         icon="📍"
+                      />
+                    </div>
+                  </fieldset>
+
+                  <fieldset>
+                    <legend>Giấy tờ định danh (CCCD &amp; Bằng lái xe — tùy chọn)</legend>
+                    <p className="profile-editor__doc-hint">
+                      Không bắt buộc khi tạo tài khoản — bạn chỉ cần cung cấp CCCD &amp; GPLX khi làm hợp đồng thuê xe tự lái. Nếu tải trước tại đây, hệ thống sẽ tự động điền lại cho mọi hợp đồng về sau.
+                    </p>
+                    <div className="profile-editor__grid">
+                      <ImageUploadBox
+                        label="Ảnh Căn cước công dân (CCCD / CMND)"
+                        value={formData.personalIdImage}
+                        onChange={(val) => handleDocumentChange('personalIdImage', val)}
+                        helperText="Chụp rõ mặt trước CCCD còn hiệu lực (PNG, JPG, WEBP)."
+                        disabled={saving}
+                      />
+                      <ImageUploadBox
+                        label="Ảnh Giấy phép lái xe (GPLX)"
+                        value={formData.licenseImage}
+                        onChange={(val) => handleDocumentChange('licenseImage', val)}
+                        helperText="Chụp rõ mặt trước Bằng lái xe ô tô hợp lệ (PNG, JPG, WEBP)."
+                        disabled={saving}
                       />
                     </div>
                   </fieldset>

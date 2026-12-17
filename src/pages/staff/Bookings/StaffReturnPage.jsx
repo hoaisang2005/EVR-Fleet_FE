@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import StaffLayout from '@components/layout/StaffLayout/StaffLayout';
 import { contractService } from '@services/contract.service';
-import { staffService } from '@services/staff.service';
 import { useAuth } from '@contexts/AuthContext';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
@@ -10,7 +9,7 @@ import SuccessMessage from '@components/common/SuccessMessage';
 
 import './StaffReturnPage.css';
 
-const BATTERY_THRESHOLD = 20; // Tự động tạo maintenance nếu pin < 20%
+const BATTERY_THRESHOLD = 20; // Cảnh báo sạc pin (KHÔNG tự động tạo bảo dưỡng)
 
 const StaffReturnPage = () => {
   const { id } = useParams();
@@ -84,28 +83,13 @@ const StaffReturnPage = () => {
       };
       
       await contractService.returnVehicle(id, user.userId, returnData);
-      
-      // If battery is low, create maintenance automatically
-      if (batteryLevel < BATTERY_THRESHOLD && booking?.vehicle?.vehicleId) {
-        try {
-          await staffService.createMaintenance(
-            user.userId,
-            booking.vehicle.vehicleId,
-            `Xe cần sạc pin. Mức pin hiện tại: ${batteryLevel}%`,
-            null
-          );
-          setSuccess(`Đã hoàn tất trả xe. Đã tự động tạo yêu cầu bảo trì để sạc pin (${batteryLevel}%).`);
-        } catch (maintenanceErr) {
-          console.error('Failed to create maintenance:', maintenanceErr);
-          setSuccess(`Đã hoàn tất trả xe. Mức pin thấp (${batteryLevel}%), vui lòng tạo yêu cầu bảo trì để sạc pin.`);
-        }
-      } else {
-        setSuccess('Đã hoàn tất trả xe. Vui lòng khóa xe và cập nhật trạng thái.');
-      }
-      
+      setSuccess(
+        'Đã xác nhận trả xe. Bước bắt buộc tiếp theo: Kiểm tra đối chiếu lỗi & Vệ sinh xe trước khi cho thuê lại (không tự động tạo bảo dưỡng).'
+      );
+
       setTimeout(() => {
-        navigate('/staff/contracts/return');
-      }, 2000);
+        navigate(`/staff/contracts/${id}/return-inspection`);
+      }, 1500);
     } catch (err) {
       setError(err.response?.data?.message || 'Không thể hoàn tất trả xe.');
     } finally {
@@ -249,12 +233,12 @@ const StaffReturnPage = () => {
                     <div className="staff-return__maintenance-alert-icon">⚠️</div>
                     <div className="staff-return__maintenance-alert-content">
                       <strong>Mức pin thấp ({formData.batteryLevel}%)</strong>
-                      <p>Xe cần được sạc pin. Hệ thống sẽ tự động tạo yêu cầu bảo trì để sạc pin sau khi bạn xác nhận trả xe.</p>
+                      <p>Cần cắm sạc bổ sung tại trạm trong lúc vệ sinh xe (bảo dưỡng định kỳ được quản lý độc lập, không tự động tạo khi trả xe).</p>
                       <Link 
-                        to={`/staff/maintenance/create?vehicleId=${booking.vehicle?.vehicleId}&batteryLevel=${formData.batteryLevel}`}
+                        to={`/staff/contracts/${id}/return-inspection`}
                         className="staff-return__maintenance-link"
                       >
-                        Hoặc tạo yêu cầu bảo trì ngay →
+                        Chuyển sang Kiểm tra trả xe &amp; Vệ sinh →
                       </Link>
                     </div>
                   </div>

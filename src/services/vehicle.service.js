@@ -15,6 +15,10 @@ export const vehicleService = {
     return apiClient.get(ENDPOINTS.GET_VEHICLE(id));
   },
 
+  getVehicleCondition: async (id) => {
+    return apiClient.get(ENDPOINTS.GET_VEHICLE_CONDITION(id));
+  },
+
   getVehicles: async (modelId = null, minBattery = null, page = null, size = null, status = null) => {
     const params = {};
     if (modelId) params.modelId = modelId;

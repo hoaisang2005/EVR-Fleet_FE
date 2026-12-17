@@ -24,6 +24,19 @@ export const authService = {
     return response;
   },
 
+  getGoogleConfig: async () => {
+    return apiClient.get(ENDPOINTS.GOOGLE_CONFIG);
+  },
+
+  googleLogin: async (payload) => {
+    const response = await apiClient.post(ENDPOINTS.GOOGLE_LOGIN, payload);
+    if (response.token) {
+      localStorage.setItem('token', response.token);
+      localStorage.setItem('user', JSON.stringify(response.user));
+    }
+    return response;
+  },
+
   verifyOtp: async (email, otp) => {
     return apiClient.post(ENDPOINTS.VERIFY_OTP, { email, otp });
   },

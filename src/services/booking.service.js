@@ -111,4 +111,94 @@ export const bookingService = {
     const params = paymentType ? { paymentType } : {};
     return apiClient.get(ENDPOINTS.GET_ADMIN_PAYMENTS, { params });
   },
+
+  // ==================== NEW FULL CHARGING WORKFLOW APIs ====================
+  getChargingPolicy: async () => apiClient.get(ENDPOINTS.CHARGING_POLICY),
+
+  getStationPortsAvailability: async (stationId, startTime = null, endTime = null) => {
+    const params = {};
+    if (startTime) params.startTime = startTime;
+    if (endTime) params.endTime = endTime;
+    return apiClient.get(ENDPOINTS.CHARGING_STATION_PORTS_AVAILABILITY(stationId), { params });
+  },
+
+  getEligibleChargingVehicles: async (userId) =>
+    apiClient.get(ENDPOINTS.CHARGING_ELIGIBLE_VEHICLES, { params: { userId } }),
+
+  estimateCharging: async (userId, payload) =>
+    apiClient.post(ENDPOINTS.CHARGING_ESTIMATE, payload, { params: { userId } }),
+
+  createChargingRegistration: async (userId, payload) =>
+    apiClient.post(ENDPOINTS.CHARGING_CREATE_REGISTRATION, payload, { params: { userId } }),
+
+  payChargingRegistration: async (bookingId, userId, payload = {}) =>
+    apiClient.post(ENDPOINTS.CHARGING_PAY_REGISTRATION(bookingId), payload, { params: { userId } }),
+
+  checkInCharging: async (userId, payload) =>
+    apiClient.post(ENDPOINTS.CHARGING_CHECKIN, payload, { params: { userId } }),
+
+  startCustomerChargingSession: async (bookingId, userId, payload = {}) =>
+    apiClient.post(ENDPOINTS.CHARGING_START_SESSION(bookingId), payload, { params: { userId } }),
+
+  extendCustomerChargingSession: async (bookingId, userId, additionalMinutes) =>
+    apiClient.post(ENDPOINTS.CHARGING_EXTEND_SESSION(bookingId), { additionalMinutes }, { params: { userId } }),
+
+  endCustomerChargingSession: async (bookingId, userId, payload) =>
+    apiClient.post(ENDPOINTS.CHARGING_END_SESSION(bookingId), payload, { params: { userId } }),
+
+  cancelChargingRegistration: async (bookingId, userId, reason) =>
+    apiClient.post(ENDPOINTS.CHARGING_CANCEL_REGISTRATION(bookingId), { reason }, { params: { userId } }),
+
+  getChargingRegistrationDetail: async (bookingId, userId = null) =>
+    apiClient.get(ENDPOINTS.CHARGING_GET_REGISTRATION(bookingId), { params: userId ? { userId } : {} }),
+
+  getCustomerChargingHistory: async (userId) =>
+    apiClient.get(ENDPOINTS.CHARGING_CUSTOMER_HISTORY, { params: { userId } }),
+
+  getVehicleChargingHistory: async (vehicleId) =>
+    apiClient.get(ENDPOINTS.CHARGING_VEHICLE_HISTORY(vehicleId)),
+
+  getStationChargingHistory: async (stationId) =>
+    apiClient.get(ENDPOINTS.CHARGING_STATION_HISTORY(stationId)),
+
+  // Staff Monitoring
+  getStaffChargingMonitor: async (staffId, stationId = null, status = null) => {
+    const params = { staffId };
+    if (stationId) params.stationId = stationId;
+    if (status) params.status = status;
+    return apiClient.get(ENDPOINTS.STAFF_CHARGING_MONITOR, { params });
+  },
+
+  staffProcessNoShow: async (bookingId, staffId, reason = '') =>
+    apiClient.post(ENDPOINTS.STAFF_CHARGING_NO_SHOW(bookingId), { reason }, { params: { staffId } }),
+
+  staffCloseUnclosedSession: async (bookingId, staffId, payload = {}) =>
+    apiClient.post(ENDPOINTS.STAFF_CHARGING_CLOSE_UNCLOSED(bookingId), payload, { params: { staffId } }),
+
+  staffExpireStaleHolds: async () =>
+    apiClient.post(ENDPOINTS.STAFF_CHARGING_EXPIRE_HOLDS),
+
+  // Admin Policy, Violations, Exception Refunds & Audit
+  adminUpdateChargingPolicy: async (adminId, payload) =>
+    apiClient.put(ENDPOINTS.ADMIN_CHARGING_UPDATE_POLICY, payload, { params: { adminId } }),
+
+  adminGetChargingViolations: async () =>
+    apiClient.get(ENDPOINTS.ADMIN_CHARGING_VIOLATIONS),
+
+  adminUpdateCustomerRestriction: async (adminId, targetUserId, action, reason) =>
+    apiClient.post(
+      ENDPOINTS.ADMIN_CHARGING_USER_RESTRICTION(targetUserId),
+      { action, reason },
+      { params: { adminId } }
+    ),
+
+  adminResolveExceptionRefund: async (adminId, bookingId, payload) =>
+    apiClient.post(ENDPOINTS.ADMIN_CHARGING_EXCEPTION_REFUND(bookingId), payload, { params: { adminId } }),
+
+  adminGetChargingAuditLogs: async (entityType = null, entityId = null) => {
+    const params = {};
+    if (entityType) params.entityType = entityType;
+    if (entityId) params.entityId = entityId;
+    return apiClient.get(ENDPOINTS.ADMIN_CHARGING_AUDIT_LOGS, { params });
+  },
 };

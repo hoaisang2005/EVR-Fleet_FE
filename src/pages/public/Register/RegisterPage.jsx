@@ -3,9 +3,9 @@ import { useNavigate, Link } from 'react-router-dom';
 import { authService } from '@services/auth.service';
 import MainLayout from '@components/layout/MainLayout/MainLayout';
 import FormInput from '@components/forms/FormInput/FormInput';
-import FormFileUpload from '@components/forms/FormFileUpload/FormFileUpload';
 import ErrorMessage from '@components/common/ErrorMessage';
 import LoadingSpinner from '@components/common/LoadingSpinner';
+import GoogleSignInButton from '@components/common/GoogleSignInButton/GoogleSignInButton';
 import { getLocalDateInputValue } from '@utils/dateTime';
 
 import './RegisterPage.css';
@@ -23,9 +23,9 @@ const membershipPerks = [
 ];
 
 const verificationSteps = [
-  'Điền thông tin cá nhân chính xác để duyệt hồ sơ nhanh chóng.',
-  'Tải ảnh CMND/CCCD và bằng lái rõ nét (tối đa 5 MB).',
-  'Hoàn tất đăng ký và nhận thông báo kích hoạt qua email.',
+  'Điền thông tin cá nhân chính xác để tạo tài khoản nhanh chóng.',
+  'Xác thực email bằng mã OTP 6 chữ số được gửi về hộp thư.',
+  'Đặt cọc giữ xe và xuất trình CCCD + GPLX khi ký hợp đồng tại trạm.',
 ];
 
 const RegisterPage = () => {
@@ -38,8 +38,6 @@ const RegisterPage = () => {
     address: '',
     dateOfBirth: '',
   });
-  const [personalIdImage, setPersonalIdImage] = useState(null);
-  const [licenseImage, setLicenseImage] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -49,17 +47,15 @@ const RegisterPage = () => {
     setError(null);
   };
 
-  const handleFileChange = (event) => {
-    const { name, files } = event.target;
-    const [file] = Array.isArray(files) ? files : [files];
-
-    if (name === 'personalIdImage') {
-      setPersonalIdImage(file || null);
+  const handleGoogleSuccess = (response) => {
+    const role = (response?.user?.role || '').toUpperCase();
+    if (role === 'ADMIN') {
+      navigate('/admin/dashboard', { replace: true });
+    } else if (role === 'STAFF') {
+      navigate('/staff/dashboard', { replace: true });
+    } else {
+      navigate('/', { replace: true });
     }
-    if (name === 'licenseImage') {
-      setLicenseImage(file || null);
-    }
-    setError(null);
   };
 
   const handleSubmit = async (event) => {
@@ -68,11 +64,12 @@ const RegisterPage = () => {
     setLoading(true);
 
     try {
-      const createdUser = await authService.register(formData, personalIdImage, licenseImage);
+      const createdUser = await authService.register(formData);
       navigate('/register/success', {
         state: {
           email: formData.email,
           autoVerified: Boolean(createdUser?.emailVerified),
+          devOtp: createdUser?.devOtp || '',
         },
       });
     } catch (err) {
@@ -213,36 +210,16 @@ const RegisterPage = () => {
                 />
               </div>
 
-              <div className="register-card__uploads">
-                <h3>Giấy tờ xác thực</h3>
-                <p>Vui lòng chuẩn bị ảnh rõ nét, không bị lóa sáng để quá trình duyệt diễn ra suôn sẻ.</p>
-
-                <FormFileUpload
-                  label="CMND/CCCD"
-                  name="personalIdImage"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  helperText="Định dạng JPG hoặc PNG, dung lượng tối đa 5 MB."
-                  maxSize={5 * 1024 * 1024}
-                  allowedTypes={['image/jpeg', 'image/png', 'image/jpg']}
-                  required
-                />
-                <FormFileUpload
-                  label="Bằng lái xe"
-                  name="licenseImage"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  helperText="Định dạng JPG hoặc PNG, dung lượng tối đa 5 MB."
-                  maxSize={5 * 1024 * 1024}
-                  allowedTypes={['image/jpeg', 'image/png', 'image/jpg']}
-                  required
-                />
-              </div>
-
               <div className="register-card__actions">
                 <button type="submit" className="btn btn-primary btn-lg w-100 register-card__submit" disabled={loading}>
                   {loading ? <LoadingSpinner size="sm" /> : 'Hoàn tất đăng ký'}
                 </button>
+                <GoogleSignInButton
+                  mode="signup"
+                  onSuccess={handleGoogleSuccess}
+                  onError={setError}
+                  disabled={loading}
+                />
                 <div className="register-card__meta">
                   <span>Đã có tài khoản?</span>
                   <Link to="/login">Đăng nhập</Link>

@@ -423,3 +423,44 @@
   width: 100%;
   margin-top: 0.5rem;
 }
+
+.dev-otp-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: #fffbeb;
+  border: 1.5px dashed #d97706;
+}
+
+.dev-otp-banner__badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+}
+
+.dev-otp-banner__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.28rem;
+  color: #0f766e;
+  background: #ffffff;
+  padding: 0.2rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid #fcd34d;
+}
+
+.dev-otp-banner__fill {
+  margin-left: auto;
+  border-radius: 10px;
+  font-weight: 600;
+}

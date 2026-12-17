@@ -186,6 +186,14 @@ const ContractSheetBody = ({
             <li>
               <span>Địa chỉ:</span> <span>{user?.address || 'Chưa cập nhật'}</span>
             </li>
+            <li>
+              <span>CCCD / CMND:</span>{' '}
+              <strong>{resolvedIdCardPhotoUrl ? 'Đã tải lên hồ sơ (đối chiếu bản gốc tại trạm)' : 'Xuất trình & đối chiếu tại trạm'}</strong>
+            </li>
+            <li>
+              <span>Bằng lái xe (GPLX):</span>{' '}
+              <strong>{resolvedLicensePhotoUrl ? 'Đã tải lên hồ sơ (đối chiếu bản gốc tại trạm)' : 'Xuất trình & đối chiếu tại trạm'}</strong>
+            </li>
           </ul>
         </div>
       </section>
@@ -234,7 +242,7 @@ const ContractSheetBody = ({
       </section>
 
       <section className="evr-contract-sheet__clause">
-        <h4>ĐIỀU 3. GIÁ THUÊ, TIỀN CỌC VÀ THANH TOÁN</h4>
+        <h4>ĐIỀU 3. GIÁ THUÊ, TIỀN CỌC VÀ CHÍNH SÁCH HOÀN / KHẤU TRỪ CỌC</h4>
         <div className="evr-contract-sheet__pricing-box">
           <div className="evr-contract-sheet__pricing-row">
             <span>Đơn giá thuê theo ngày</span>
@@ -249,18 +257,32 @@ const ContractSheetBody = ({
             <strong>{resolvedTotal > 0 ? formatVnd(resolvedTotal) : '0 ₫'}</strong>
           </div>
           {resolvedDeposit > 0 && (
-            <div className="evr-contract-sheet__pricing-row">
-              <span>
-                Tiền cọc giữ xe (30%)
-                {depositStatusText ? ` — ${depositStatusText}` : ''}
-              </span>
-              <strong>{formatVnd(resolvedDeposit)}</strong>
-            </div>
+            <>
+              <div className="evr-contract-sheet__pricing-row">
+                <span>
+                  Tiền cọc giữ xe (30%, từ 200.000 ₫ đến tối đa 2.000.000 ₫)
+                  {depositStatusText ? ` — ${depositStatusText}` : ''}
+                </span>
+                <strong>{formatVnd(resolvedDeposit)}</strong>
+              </div>
+              <div className="evr-contract-sheet__pricing-row">
+                <span>Số tiền thực chi thêm dự kiến (nếu đối trừ cọc khi trả xe)</span>
+                <strong>{formatVnd(Math.max(0, resolvedTotal - resolvedDeposit))}</strong>
+              </div>
+            </>
           )}
         </div>
-        <p className="evr-contract-sheet__note">
-          Tiền cọc được giữ để đảm bảo lịch hẹn nhận xe và hoàn lại 100% khi hoàn tất trả xe hoặc hủy trước giờ nhận. Chi phí thuê xe cùng phụ phí phát sinh (nếu có) được quyết toán sau khi trả xe.
-        </p>
+        <ul>
+          <li>
+            <strong>Hoàn cọc 100%:</strong> Khi Bên B hủy hợp đồng ở trạng thái <strong>Chờ nhận xe (PENDING)</strong> trước giờ nhận xe, hoặc khi Bên A từ chối giao xe do lỗi vận hành phía trạm.
+          </li>
+          <li>
+            <strong>Quyết toán &amp; Hoàn cọc khi trả xe:</strong> Khi xe được bàn giao lại nguyên vẹn theo Biên bản <strong>POST_RENTAL</strong>, tiền cọc được <strong>hoàn lại 100%</strong> (hoặc đối trừ trực tiếp vào hóa đơn thuê xe khi tất toán tại trạm).
+          </li>
+          <li>
+            <strong>Khấu trừ cọc:</strong> Trường hợp phát sinh phụ phí trả xe trễ, thiếu phụ kiện (thẻ xe, cáp sạc), hư hỏng do lỗi chủ quan hoặc phạt nguội, Bên A được quyền khấu trừ khoản tương ứng vào tiền cọc; phần dư hoàn lại Bên B, phần thiếu Bên B thanh toán bổ sung.
+          </li>
+        </ul>
       </section>
 
       <section className="evr-contract-sheet__clause">
@@ -274,21 +296,72 @@ const ContractSheetBody = ({
       </section>
 
       <section className="evr-contract-sheet__clause">
-        <h4>ĐIỀU 5. QUYỀN, NGHĨA VỤ VÀ ĐIỀU KHOẢN CHUNG</h4>
+        <h4>ĐIỀU 5. QUY ĐỊNH VỀ PHẠT NGUỘI &amp; VI PHẠM GIAO THÔNG</h4>
+        <ul>
+          <li>
+            Bên B chịu hoàn toàn trách nhiệm hành chính và dân sự đối với mọi vi phạm Luật Giao thông đường bộ (camera phạt nguội, quá tốc độ, vượt đèn đỏ, sai làn, dừng đỗ sai quy định...) phát sinh trong khoảng thời gian từ lúc ký nhận xe đến lúc hoàn tất trả xe.
+          </li>
+          <li>
+            Khi cơ quan chức năng gửi giấy báo phạt nguội (thường sau <strong>07 – 30 ngày</strong> kể từ ngày trả xe), Bên A sẽ gửi thông báo kèm đầy đủ biên bản, hình ảnh, thời gian và địa điểm vi phạm qua Email/Số điện thoại của Bên B.
+          </li>
+          <li>
+            Bên B có nghĩa vụ trực tiếp nộp phạt theo hướng dẫn hoặc chuyển khoản hoàn trả <strong>100% tiền phạt</strong> cho Bên A trong vòng <strong>07 ngày làm việc</strong> kể từ ngày nhận thông báo.
+          </li>
+          <li>
+            Nếu Bên B không hợp tác xử lý quá thời hạn trên, Bên A có quyền gắn cờ cảnh báo rủi ro, tạm khóa tài khoản trên hệ thống EVR Fleet và cung cấp hợp đồng cùng hồ sơ định danh cho cơ quan chức năng theo quy định pháp luật.
+          </li>
+        </ul>
+      </section>
+
+      <section className="evr-contract-sheet__clause">
+        <h4>ĐIỀU 6. XỬ LÝ TAI NẠN, SỰ CỐ VÀ HƯ HỎNG PHƯƠNG TIỆN</h4>
+        <ul>
+          <li>
+            <strong>Quy trình xử lý ngay khi có sự cố:</strong> Khi xảy ra va chạm, tai nạn, ngập nước hoặc sự cố bất thường, Bên B phải dừng xe nơi an toàn, giữ nguyên hiện trường, <strong>không tự ý sửa chữa</strong> và gọi ngay Hotline 24/7 của EVR Fleet (<strong>{station?.contactNumber || '1900 6868'}</strong>), đồng thời báo Công an giao thông nếu có bên thứ ba hoặc thiệt hại nghiêm trọng.
+          </li>
+          <li>
+            <strong>Căn cứ đối chiếu hư hỏng:</strong> Thiệt hại được xác định công khai bằng cách đối chiếu giữa <strong>Biên bản bàn giao trước thuê (PRE_RENTAL)</strong> và <strong>Biên bản nhận lại xe (POST_RENTAL)</strong> kèm ảnh chụp thực tế có chữ ký của hai bên.
+          </li>
+          <li>
+            <strong>Hư hỏng do lỗi chủ quan của Bên B:</strong> Bên B chịu chi phí khắc phục theo báo giá xưởng dịch vụ chính hãng (hoặc mức miễn thường bảo hiểm thân vỏ nếu đủ điều kiện bảo hiểm), chi phí cứu hộ, làm lại phụ kiện/thẻ xe/cáp sạc bị mất và phí lưu xưởng trong thời gian sửa chữa (tối đa bằng đơn giá thuê ngày).
+          </li>
+          <li>
+            <strong>Sự cố kỹ thuật khách quan của xe:</strong> Trường hợp xe lỗi kỹ thuật không xuất phát từ lỗi Bên B, Bên A chịu <strong>100% chi phí cứu hộ, sửa chữa</strong> và bố trí đổi xe tương đương hoặc hoàn lại phần tiền thuê tương ứng thời gian gián đoạn.
+          </li>
+        </ul>
+      </section>
+
+      <section className="evr-contract-sheet__clause">
+        <h4>ĐIỀU 7. BẢO DƯỠNG ĐỊNH KỲ &amp; QUY ĐỊNH SỬ DỤNG PIN XE ĐIỆN</h4>
+        <ul>
+          <li>
+            <strong>Trách nhiệm bảo dưỡng của Bên A:</strong> EVR Fleet chịu 100% chi phí bảo dưỡng định kỳ, kiểm định an toàn, cập nhật phần mềm và thay thế vật tư hao mòn tự nhiên (lốp, phanh, gạt mưa, kiểm tra hệ thống pin cao áp) trước khi bàn giao xe cho Bên B.
+          </li>
+          <li>
+            <strong>Không tự ý can thiệp kỹ thuật:</strong> Bên B không được tự ý tháo lắp, độ chế, can thiệp hệ thống điện cao áp/pin hoặc đưa xe vào gara bên ngoài sửa chữa khi chưa có sự đồng ý bằng văn bản của Bên A.
+          </li>
+          <li>
+            <strong>Quy định sạc &amp; bảo vệ pin:</strong> Chỉ sạc xe tại trạm sạc EVR Fleet hoặc trụ sạc công cộng đúng chuẩn (<strong>CCS2 / Type 2</strong>); không dùng ổ cắm chắp vá mất an toàn điện. Khuyến nghị sạc khi pin dưới 15–20%; nếu xe hết pin giữa đường do lỗi chủ quan không sạc, Bên B chịu chi phí cứu hộ sạc lưu động.
+          </li>
+        </ul>
+      </section>
+
+      <section className="evr-contract-sheet__clause">
+        <h4>ĐIỀU 8. QUYỀN, NGHĨA VỤ VÀ ĐIỀU KHOẢN CHUNG</h4>
         <ul>
           <li>Bên A cam kết bàn giao phương tiện đúng tình trạng kỹ thuật an toàn, đầy đủ giấy tờ lưu hành và lập Biên bản bàn giao xe (Pre-Rental / Post-Rental) cùng Bên B.</li>
-          <li>Bên B cam kết xuất trình CCCD &amp; Giấy phép lái xe hợp lệ khi nhận xe tại trạm, sử dụng xe đúng mục đích, tuân thủ luật giao thông và chịu trách nhiệm bồi thường nếu phát sinh hư hỏng do lỗi chủ quan.</li>
+          <li>Bên B cam kết cung cấp thông tin cá nhân trung thực, xuất trình <strong>CCCD &amp; Giấy phép lái xe hợp lệ bản gốc</strong> khi nhận xe tại trạm, sử dụng xe đúng mục đích và không cho bên thứ ba thuê lại hoặc cầm cố phương tiện.</li>
           <li>Bên B được quyền điều chỉnh thời gian hoặc hủy hợp đồng miễn phí khi hợp đồng còn ở trạng thái <strong>Chờ nhận xe (PENDING)</strong>.</li>
-          <li>Hợp đồng có hiệu lực kể từ thời điểm hai bên đối chiếu giấy tờ và ký xác nhận trực tiếp tại quầy nhận xe EVR Fleet.</li>
+          <li>Hợp đồng điện tử này có giá trị xác nhận giao dịch trên hệ thống EVR Fleet kể từ thời điểm hai bên hoàn tất ký xác nhận.</li>
         </ul>
       </section>
 
       <section className="evr-contract-sheet__signatures">
         <div className="evr-contract-sheet__sig-col">
           <span className="evr-contract-sheet__sig-role">ĐẠI DIỆN BÊN B (KHÁCH HÀNG)</span>
-          <span className="evr-contract-sheet__sig-sub">(Ký xác nhận tại quầy khi nhận xe)</span>
+          <span className="evr-contract-sheet__sig-sub">(Ký tay hoặc chữ ký điện tử)</span>
           <div className="evr-contract-sheet__sig-box">
-            <SignatureDisplay value={renterSignature} alt="Chữ ký khách hàng" emptyText="Khách hàng ký tại quầy khi nhận xe" />
+            <SignatureDisplay value={renterSignature} alt="Chữ ký khách hàng" emptyText="Chưa ký xác nhận" />
           </div>
           <strong>{user?.name || 'Khách hàng'}</strong>
           {signedAt && <small>Thời điểm ký: {formatDateTimeVi(signedAt)}</small>}
@@ -296,12 +369,12 @@ const ContractSheetBody = ({
 
         <div className="evr-contract-sheet__sig-col">
           <span className="evr-contract-sheet__sig-role">ĐẠI DIỆN BÊN A (TRẠM EVR FLEET)</span>
-          <span className="evr-contract-sheet__sig-sub">(Nhân viên ký xác nhận bàn giao tại trạm)</span>
+          <span className="evr-contract-sheet__sig-sub">(Nhân viên ký xác nhận bàn giao)</span>
           <div className="evr-contract-sheet__sig-box">
             <SignatureDisplay
               value={staffSignature}
               alt="Chữ ký nhân viên trạm"
-              emptyText={isDraft ? 'Nhân viên ký tại quầy khi bàn giao xe' : 'Chờ nhân viên trạm ký'}
+              emptyText={isDraft ? 'Nhân viên ký khi bàn giao xe' : 'Chờ nhân viên trạm ký'}
             />
           </div>
           <strong>{staff?.name || 'Đại diện trạm EVR Fleet'}</strong>

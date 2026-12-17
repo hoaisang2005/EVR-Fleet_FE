@@ -182,6 +182,13 @@
   margin-bottom: 0;
 }
 
+.profile-editor__doc-hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--evr-muted);
+  line-height: 1.5;
+}
+
 .profile-editor .form-label {
   font-size: 0.82rem;
   text-transform: uppercase;

@@ -17,6 +17,12 @@ export const AuthProvider = ({ children }) => {
     return response;
   };
 
+  const googleLogin = async (payload) => {
+    const response = await authService.googleLogin(payload);
+    setUser(response.user);
+    return response;
+  };
+
   const logout = () => {
     authService.logout();
     setUser(null);
@@ -32,6 +38,7 @@ export const AuthProvider = ({ children }) => {
     loading,
     isAuthenticated: !!user,
     login,
+    googleLogin,
     logout,
     updateUser,
   };

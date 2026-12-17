@@ -6,28 +6,43 @@ import { useAuth } from '@contexts/AuthContext';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import { getVehicleImage as getModelImage } from '@utils/vehicleImage';
+import { resolveMediaUrl } from '@utils/mediaUrl';
+import { formatIsoToDisplay } from '@utils/dateTime';
 
 import './VehicleDetailsPage.css';
 
 const STATUS_METADATA = {
-  AVAILABLE: { label: 'Sẵn sàng', badge: 'status--available' },
-  RENTED: { label: 'Đang thuê', badge: 'status--rented' },
-  MAINTENANCE: { label: 'Bảo trì', badge: 'status--maintenance' },
+  AVAILABLE: { label: 'Sẵn sàng cho thuê', badge: 'status--available' },
+  RENTED: { label: 'Đang được thuê', badge: 'status--rented' },
+  PENDING_INSPECTION: { label: 'Chờ kiểm tra', badge: 'status--maintenance' },
+  CLEANING: { label: 'Đang vệ sinh', badge: 'status--maintenance' },
+  TEMPORARILY_UNAVAILABLE: { label: 'Tạm ngừng hoạt động', badge: 'status--maintenance' },
+  MAINTENANCE: { label: 'Đang bảo dưỡng', badge: 'status--maintenance' },
+  REPAIRING: { label: 'Đang sửa chữa', badge: 'status--maintenance' },
+  OUT_OF_SERVICE: { label: 'Ngừng hoạt động', badge: 'status--maintenance' },
 };
+
+const SEVERITY_VI = { LOW: 'Nhẹ', MEDIUM: 'Trung bình', HIGH: 'Nặng', CRITICAL: 'Nghiêm trọng' };
+const isVideoUrl = (url = '') => /\.(mp4|webm|mov|ogg)(\?.*)?$/i.test(String(url));
 
 const VehicleDetailsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [vehicle, setVehicle] = useState(null);
+  const [condition, setCondition] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     const fetchVehicle = async () => {
       try {
-        const data = await vehicleService.getVehicle(id);
+        const [data, cond] = await Promise.all([
+          vehicleService.getVehicle(id),
+          vehicleService.getVehicleCondition(id).catch(() => null),
+        ]);
         setVehicle(data);
+        setCondition(cond);
       } catch (err) {
         setError(err.response?.data?.message || 'Không thể tải chi tiết xe.');
       } finally {
@@ -152,6 +167,69 @@ const VehicleDetailsPage = () => {
                 </div>
               )}
 
+              {condition && (
+                <div className="mt-4 pt-3 border-top">
+                  <h3>Tình trạng thực tế &amp; Các lỗi hiện hữu</h3>
+                  <p className="small text-muted mb-2">
+                    <strong>Đánh giá tổng quan:</strong> {condition.conditionLabel}
+                    {condition.overallConditionNotes ? ` — ${condition.overallConditionNotes}` : ''}
+                  </p>
+                  {condition.latestCleaning && (
+                    <p className="small text-success mb-2">
+                      🧹 Đã vệ sinh gần nhất:{' '}
+                      <strong>{formatIsoToDisplay(condition.latestCleaning.cleanedAt, true)}</strong>
+                    </p>
+                  )}
+
+                  {Array.isArray(condition.activeDamages) && condition.activeDamages.length > 0 ? (
+                    <div className="alert alert-warning mb-2">
+                      <strong>
+                        Các lỗi hiện hữu đã được ghi nhận trước khi thuê ({condition.activeDamages.length}):
+                      </strong>
+                      <p className="small mb-2">
+                        Những vết/lỗi dưới đây đã được lưu hồ sơ để đối chiếu khi bàn giao — khách hàng không chịu trách
+                        nhiệm cho các lỗi cũ này.
+                      </p>
+                      <div className="d-grid gap-2">
+                        {condition.activeDamages.map((d) => (
+                          <div key={d.damageId} className="bg-white border rounded p-2 small">
+                            <div>
+                              <code>{d.damageCode}</code> · <strong>{d.location}</strong> (
+                              {SEVERITY_VI[d.severity] || d.severity}
+                              {d.affectsSafety ? ' — Ảnh hưởng an toàn' : ' — Không ảnh hưởng vận hành'})
+                            </div>
+                            <div className="mt-1">{d.description}</div>
+                            {[...(d.beforePhotos || []), ...(d.beforeVideos || [])].length > 0 && (
+                              <div className="d-flex flex-wrap gap-2 mt-2">
+                                {[...(d.beforePhotos || []), ...(d.beforeVideos || [])].map((url) => {
+                                  const src = resolveMediaUrl(url);
+                                  if (!src) return null;
+                                  return isVideoUrl(src) ? (
+                                    <video key={url} src={src} controls style={{ width: 120, height: 84, borderRadius: 8 }} />
+                                  ) : (
+                                    <a key={url} href={src} target="_blank" rel="noreferrer">
+                                      <img
+                                        src={src}
+                                        alt={d.location}
+                                        style={{ width: 110, height: 80, objectFit: 'cover', borderRadius: 8 }}
+                                      />
+                                    </a>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="alert alert-success small mb-2">
+                      ✓ Xe hiện không có lỗi hư hỏng nào đang tồn đọng.
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className="vehicle-details-actions">
                 <Link to="/vehicles/search" className="btn btn-outline-primary">
                   Quay lại tìm kiếm
@@ -160,9 +238,9 @@ const VehicleDetailsPage = () => {
                   type="button"
                   className="btn btn-primary"
                   onClick={handleBook}
-                  disabled={vehicle.status !== 'AVAILABLE'}
+                  disabled={condition ? !condition.canRent : vehicle.status !== 'AVAILABLE'}
                 >
-                  {vehicle.status === 'AVAILABLE' ? 'Đặt xe ngay' : 'Không thể đặt'}
+                  {(condition ? condition.canRent : vehicle.status === 'AVAILABLE') ? 'Đặt xe ngay' : 'Xe hiện không thể đặt'}
                 </button>
               </div>
             </div>
