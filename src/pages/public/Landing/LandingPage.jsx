@@ -33,7 +33,7 @@ const FALLBACK_MODELS = [
     name: 'VF 3',
     detail: 'Xe điện mini đô thị, nhỏ gọn, dễ lái, phù hợp di chuyển ngắn trong thành phố.',
     priceLabel: 'Từ 199K/giờ',
-    image: '../images/model/vf3.jpg',
+    image: '/images/model/vf3.jpg',
   },
   {
     name: 'VF 5 Plus',
@@ -45,13 +45,13 @@ const FALLBACK_MODELS = [
     name: 'VF 6',
     detail: 'SUV điện hạng B, nội thất hiện đại, cân bằng giữa tiện nghi và khả năng vận hành.',
     priceLabel: 'Từ 599K/ngày',
-    image: '../images/model/vf6.jpg',
+    image: '/images/model/vf6.jpg',
   },
   {
     name: 'VF 7',
     detail: 'SUV điện hạng C, không gian rộng rãi, phù hợp gia đình và các chuyến đi dài.',
     priceLabel: 'Từ 699K/ngày',
-    image: '../images/model/vf7.jpg',
+    image: '/images/model/vf7.jpg',
   },
   {
     name: 'VF 8',
@@ -63,19 +63,19 @@ const FALLBACK_MODELS = [
     name: 'VF 9',
     detail: 'SUV điện cỡ lớn 7 chỗ, phù hợp gia đình đông người và di chuyển đường dài.',
     priceLabel: 'Từ 1.099K/ngày',
-    image: '../images/model/vf9.png',
+    image: '/images/model/vf9.png',
   },
   {
     name: 'VF e34',
     detail: 'SUV điện cỡ nhỏ, mẫu xe điện phổ biến, phù hợp cá nhân và chạy dịch vụ.',
     priceLabel: 'Từ 599K/ngày',
-    image: '../images/model/vfe34.jpg',
+    image: '/images/model/vfe34.jpg',
   },
   {
     name: 'Limo Green',
     detail: 'MPV điện 7 chỗ, không gian rộng, tối ưu cho gia đình lớn hoặc dịch vụ vận chuyển.',
     priceLabel: 'Từ 799K/ngày',
-    image: '../images/model/vfLimoGreen.jpg',
+    image: '/images/model/vfLimoGreen.jpg',
   },
 ];
 

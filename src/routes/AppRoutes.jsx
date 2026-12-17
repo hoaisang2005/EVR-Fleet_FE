@@ -47,6 +47,7 @@ import CreateHandoverPage from '@pages/staff/Handover/CreateHandoverPage';
 import ContractsManagementPage from '@pages/staff/Contracts/ContractsManagementPage';
 import ContractDetailsPage from '@pages/staff/Contracts/ContractDetailsPage';
 import StaffChargingQueuePage from '@pages/staff/Charging/StaffChargingQueuePage';
+import VehicleLifecyclePage from '@pages/staff/Lifecycle/VehicleLifecyclePage';
 
 // Admin Pages
 import AdminDashboardPage from '@pages/admin/Dashboard/AdminDashboardPage';
@@ -326,6 +327,14 @@ const AppRoutes = () => {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/staff/vehicle-lifecycle"
+            element={
+              <ProtectedRoute requiredRole={USER_ROLES.STAFF}>
+                <VehicleLifecyclePage portal="staff" />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Admin Routes */}
           <Route
@@ -453,6 +462,14 @@ const AppRoutes = () => {
             element={
               <ProtectedRoute requiredRole={USER_ROLES.ADMIN}>
                 <EditVehiclePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/vehicle-lifecycle"
+            element={
+              <ProtectedRoute requiredRole={USER_ROLES.ADMIN}>
+                <VehicleLifecyclePage portal="admin" />
               </ProtectedRoute>
             }
           />

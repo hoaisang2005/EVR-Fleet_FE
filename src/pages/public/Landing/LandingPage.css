@@ -50,10 +50,9 @@
   content: '';
   position: absolute;
   inset: 20px;
-  background: url('https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=900&q=80')
-    center / cover no-repeat;
+  background: url('/images/hero-ev.jpg') center 58% / cover no-repeat;
   border-radius: 20px;
-  filter: saturate(1.1);
+  filter: saturate(1.05);
 }
 
 .hero-badge {

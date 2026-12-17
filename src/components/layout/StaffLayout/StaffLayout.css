@@ -16,13 +16,13 @@
 .staff-shell__content {
   flex: 1;
   min-width: 0;
-  padding: 2.5rem;
+  padding: 1.5rem 1.75rem;
   overflow-y: auto;
 }
 
 @media (max-width: 992px) {
   .staff-shell__content {
-    padding: 1.8rem;
+    padding: 1.25rem;
   }
 }
 

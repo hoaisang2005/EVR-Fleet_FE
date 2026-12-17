@@ -14,6 +14,7 @@ const StaffSidebar = ({ collapsed }) => {
       { path: '/staff/contracts', label: 'Quản lý hợp đồng', icon: 'contracts' },
       { path: '/staff/bookings', label: 'Vận hành trạm sạc', icon: 'charging' },
       { path: '/staff/handover/create', label: 'Bàn giao nhanh', icon: 'handover' },
+      { path: '/staff/vehicle-lifecycle', label: 'Tình trạng & Vòng đời xe', icon: 'wrench' },
       { path: '/staff/maintenance', label: 'Bảo dưỡng', icon: 'wrench' },
     ],
     []

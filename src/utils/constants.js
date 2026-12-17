@@ -76,11 +76,16 @@ export const CONTRACT_STATUS = {
 // Charging Station Booking Status
 export const BOOKING_STATUS = {
   PENDING: 'PENDING',
+  PENDING_PAYMENT: 'PENDING_PAYMENT',
   CONFIRMED: 'CONFIRMED',
+  CHECKED_IN: 'CHECKED_IN',
   CHARGING: 'CHARGING',
+  IN_PROGRESS: 'IN_PROGRESS',
   COMPLETED: 'COMPLETED',
   CANCELLED: 'CANCELLED',
+  REJECTED: 'REJECTED',
   NO_SHOW: 'NO_SHOW',
+  EXPIRED: 'EXPIRED',
 };
 
 // Vehicle Status
@@ -96,31 +101,58 @@ export const CHARGING_PORT_STATUS = {
   RESERVED: 'RESERVED',
   OCCUPIED: 'OCCUPIED',
   MAINTENANCE: 'MAINTENANCE',
+  REPAIRING: 'REPAIRING',
+  SUSPENDED: 'SUSPENDED',
   OFFLINE: 'OFFLINE',
 };
 
 export const CHARGER_TYPE_LABELS = {
-  AC_STANDARD: 'AC Tiêu chuẩn',
-  DC_FAST: 'DC Sạc nhanh',
-  DC_ULTRA_FAST: 'DC Siêu nhanh',
+  AC_STANDARD: 'AC Standard',
+  DC_FAST: 'DC Fast',
+  DC_ULTRA_FAST: 'DC Ultra-Fast',
 };
 
 export const CHARGING_PORT_STATUS_LABELS = {
   AVAILABLE: 'Sẵn sàng',
-  RESERVED: 'Đã đặt trước',
-  OCCUPIED: 'Đang sạc',
-  MAINTENANCE: 'Bảo trì',
-  OFFLINE: 'Ngoại tuyến',
+  RESERVED: 'Đã được đăng ký',
+  OCCUPIED: 'Đang sử dụng',
+  MAINTENANCE: 'Đang bảo trì',
+  REPAIRING: 'Đang sửa chữa',
+  SUSPENDED: 'Tạm ngừng hoạt động',
+  OFFLINE: 'Tạm ngừng hoạt động',
 };
 
 export const BOOKING_STATUS_LABELS = {
   PENDING: 'Chờ xác nhận',
+  PENDING_PAYMENT: 'Chờ thanh toán (giữ slot 5p)',
   CONFIRMED: 'Đã xác nhận',
-  CHARGING: 'Đang sạc',
+  CHECKED_IN: 'Đã Check-in',
+  CHARGING: 'Đang sử dụng',
+  IN_PROGRESS: 'Đang sử dụng',
   COMPLETED: 'Hoàn tất',
   CANCELLED: 'Đã hủy',
-  NO_SHOW: 'Không đến',
+  REJECTED: 'Từ chối',
+  NO_SHOW: 'Không đến (No-show)',
+  EXPIRED: 'Hết hạn giữ slot',
   DENIED: 'Đã từ chối',
+};
+
+export const CHARGING_SESSION_STATUS_LABELS = {
+  NOT_STARTED: 'Chưa bắt đầu',
+  CHARGING: 'Đang sạc',
+  COMPLETED: 'Hoàn tất',
+  INTERRUPTED: 'Gián đoạn / Đóng cưỡng chế',
+  PENDING_VERIFICATION: 'Chờ xác minh',
+};
+
+export const CHARGING_PAYMENT_STATUS_LABELS = {
+  PENDING: 'Chờ thanh toán',
+  PAID: 'Đã thanh toán (Demo)',
+  PARTIALLY_REFUNDED: 'Hoàn một phần',
+  REFUNDED: 'Đã hoàn tiền',
+  PARTIALLY_DEDUCTED: 'Khấu trừ một phần cọc',
+  FULLY_DEDUCTED: 'Khấu trừ toàn bộ cọc',
+  FAILED: 'Thanh toán thất bại',
 };
 
 export const CONTRACT_STATUS_LABELS = {

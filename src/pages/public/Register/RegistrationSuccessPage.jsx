@@ -12,8 +12,10 @@ const RegistrationSuccessPage = () => {
   const navigate = useNavigate();
   const email = location.state?.email || '';
   const initialAutoVerified = Boolean(location.state?.autoVerified);
+  const initialDevOtp = location.state?.devOtp || '';
 
   const [otp, setOtp] = useState('');
+  const [devOtp, setDevOtp] = useState(initialDevOtp);
   const [verified, setVerified] = useState(initialAutoVerified);
   const [submitting, setSubmitting] = useState(false);
   const [resending, setResending] = useState(false);
@@ -69,6 +71,10 @@ const RegistrationSuccessPage = () => {
     setResending(true);
     try {
       const res = await authService.resendOtp(email);
+      if (res?.devOtp) {
+        setDevOtp(res.devOtp);
+        setOtp('');
+      }
       setSuccessMsg(res?.message || 'Mã OTP mới đã được gửi đến email của bạn.');
       setCooldown(60);
     } catch (err) {
@@ -123,9 +129,15 @@ const RegistrationSuccessPage = () => {
 
             <div className="registration-success-card__message">
               <div className="email-notification">
-                <div className="email-notification__icon">{verified ? '✅' : '🔐'}</div>
+                <div className="email-notification__icon">{verified ? '✅' : devOtp ? '🛠️' : '🔐'}</div>
                 <div className="email-notification__content">
-                  <h3>{verified ? 'Tài khoản đã được kích hoạt' : 'Mã OTP đã được gửi đến email'}</h3>
+                  <h3>
+                    {verified
+                      ? 'Tài khoản đã được kích hoạt'
+                      : devOtp
+                        ? 'Chế độ Dev — Mã OTP hiển thị trực tiếp'
+                        : 'Mã OTP đã được gửi đến email'}
+                  </h3>
                   {verified ? (
                     <>
                       <p>
@@ -133,6 +145,30 @@ const RegistrationSuccessPage = () => {
                       </p>
                       <p className="email-notification__hint">
                         Bạn có thể bấm nút bên dưới để đăng nhập, thuê xe hoặc đặt lịch trụ sạc ngay bây giờ.
+                      </p>
+                    </>
+                  ) : devOtp ? (
+                    <>
+                      <p>
+                        Máy hiện chưa cấu hình file <code>EVR/.env</code> (SMTP), nên hệ thống hiển thị mã OTP cho tài khoản{' '}
+                        <strong>{email || 'của bạn'}</strong> ngay bên dưới để test luồng xác thực:
+                      </p>
+                      <div className="dev-otp-banner" role="status" aria-live="polite">
+                        <span className="dev-otp-banner__badge">DEV OTP</span>
+                        <span className="dev-otp-banner__code">{devOtp}</span>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-primary dev-otp-banner__fill"
+                          onClick={() => {
+                            setOtp(devOtp);
+                            setError(null);
+                          }}
+                        >
+                          Điền nhanh mã
+                        </button>
+                      </div>
+                      <p className="email-notification__hint">
+                        Muốn gửi OTP qua Gmail thật? Tạo file <code>EVR/.env</code> từ <code>EVR/.env.example</code> rồi khởi động lại Backend.
                       </p>
                     </>
                   ) : (

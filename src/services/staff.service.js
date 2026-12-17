@@ -48,7 +48,8 @@ export const staffService = {
     renterSignature,
     staffSignature,
     contractImage = null,
-    renterIdCardImage = null
+    renterIdCardImage = null,
+    renterLicenseImage = null
   ) => {
     return apiClient.post(
       ENDPOINTS.SIGN_CONTRACT,
@@ -58,6 +59,7 @@ export const staffService = {
         staffSignature,
         ...(contractImage ? { contractImage } : {}),
         ...(renterIdCardImage ? { renterIdCardImage } : {}),
+        ...(renterLicenseImage ? { renterLicenseImage } : {}),
       },
       { params: { staffId } }
     );

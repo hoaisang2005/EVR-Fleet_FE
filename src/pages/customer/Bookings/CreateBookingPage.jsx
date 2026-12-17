@@ -1,9 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
 import { contractService } from '@services/contract.service';
 import { vehicleService } from '@services/vehicle.service';
 import { stationService } from '@services/station.service';
+import { userService } from '@services/user.service';
 import CustomerLayout from '@components/layout/CustomerLayout/CustomerLayout';
 import FormSelect from '@components/forms/FormSelect/FormSelect';
 import FormInput from '@components/forms/FormInput/FormInput';
@@ -11,8 +13,10 @@ import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
 import ContractDocument from '@components/common/ContractDocument/ContractDocument';
+import ImageUploadBox from '@components/common/ImageUploadBox/ImageUploadBox';
 import { getVehicleImage as getModelImage } from '@utils/vehicleImage';
 import { formatIsoToDisplay } from '@utils/dateTime';
+import { resolveMediaUrl } from '@utils/mediaUrl';
 
 import './CreateBookingPage.css';
 
@@ -21,6 +25,42 @@ const TURNOVER_BUFFER_MS = 30 * 60 * 1000;
 const DEPOSIT_RATE = 0.3;
 const MIN_DEPOSIT = 200000;
 const MAX_DEPOSIT = 2000000;
+
+const VEHICLE_STATUS_VI = {
+  AVAILABLE: 'Sẵn sàng giao xe',
+  RENTED: 'Đang cho thuê',
+  PENDING_INSPECTION: 'Chờ kiểm tra',
+  CLEANING: 'Đang vệ sinh',
+  TEMPORARILY_UNAVAILABLE: 'Tạm ngừng hoạt động',
+  MAINTENANCE: 'Đang bảo dưỡng',
+  REPAIRING: 'Đang sửa chữa',
+  OUT_OF_SERVICE: 'Ngừng hoạt động',
+  CHARGING: 'Đang sạc pin',
+};
+
+const DAMAGE_SEVERITY_VI = { LOW: 'Nhẹ', MEDIUM: 'Trung bình', HIGH: 'Nặng', CRITICAL: 'Nghiêm trọng' };
+const isVideoMedia = (url = '') => /\.(mp4|webm|mov|ogg)(\?.*)?$/i.test(String(url));
+
+const REPORT_TYPE_VI = {
+  PRE_RENTAL: 'Kiểm tra trước giao xe',
+  POST_RENTAL: 'Kiểm tra sau trả xe',
+};
+
+const MAINTENANCE_STATUS_VI = {
+  OPEN: 'Đang chờ xử lý',
+  IN_PROGRESS: 'Đang bảo dưỡng',
+  CLOSED: 'Đã hoàn tất',
+};
+
+const formatDateOnlyVi = (value) => {
+  if (!value) return 'Chưa có dữ liệu';
+  const formatted = typeof value === 'string' ? formatIsoToDisplay(value, false) : '';
+  if (formatted) return formatted;
+  const d = new Date(value);
+  if (Number.isNaN(d.valueOf())) return String(value);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+};
 
 const DepositQrSvg = ({ payload }) => {
   const size = 21;
@@ -127,7 +167,15 @@ const CreateBookingPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const vehicleIdParam = searchParams.get('vehicleId');
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
+  const userId = user?.userId;
+  const [freshUser, setFreshUser] = useState(user);
+  const [renterIdCardImage, setRenterIdCardImage] = useState(user?.personalIdImage || '');
+  const [renterLicenseImage, setRenterLicenseImage] = useState(user?.licenseImage || '');
+  const [docsPreloaded, setDocsPreloaded] = useState(
+    Boolean(user?.personalIdImage && user?.licenseImage)
+  );
+  const [documentsError, setDocumentsError] = useState('');
   const [formData, setFormData] = useState({
     stationId: '',
     vehicleId: vehicleIdParam || '',
@@ -136,10 +184,16 @@ const CreateBookingPage = () => {
   });
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [termsError, setTermsError] = useState('');
+  const [qrModalOpen, setQrModalOpen] = useState(false);
+  const [qrCountdown, setQrCountdown] = useState(15 * 60);
+  const [qrImgFailed, setQrImgFailed] = useState(false);
+  const [copiedField, setCopiedField] = useState('');
   const [createdAppointment, setCreatedAppointment] = useState(null);
   const [vehicles, setVehicles] = useState([]);
   const [stations, setStations] = useState([]);
   const [bookedSlots, setBookedSlots] = useState([]);
+  const [vehicleCondition, setVehicleCondition] = useState(null);
+  const [loadingCondition, setLoadingCondition] = useState(false);
   const [vehicleResetWarning, setVehicleResetWarning] = useState('');
   const [loadingVehicles, setLoadingVehicles] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -168,6 +222,34 @@ const CreateBookingPage = () => {
 
     fetchStations();
   }, []);
+
+  useEffect(() => {
+    if (!userId) return undefined;
+    let active = true;
+    userService
+      .getUserById(userId)
+      .then((profile) => {
+        if (!active || !profile) return;
+        setFreshUser(profile);
+        setRenterIdCardImage((prev) => prev || profile.personalIdImage || '');
+        setRenterLicenseImage((prev) => prev || profile.licenseImage || '');
+        setDocsPreloaded(Boolean(profile.personalIdImage && profile.licenseImage));
+      })
+      .catch(() => {
+        // Fallback to cached auth user
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+
+  useEffect(() => {
+    if (!qrModalOpen) return undefined;
+    const timer = setInterval(() => {
+      setQrCountdown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [qrModalOpen]);
 
   useEffect(() => {
     const fetchVehicles = async () => {
@@ -224,9 +306,12 @@ const CreateBookingPage = () => {
   useEffect(() => {
     if (!formData.vehicleId) {
       setBookedSlots([]);
+      setVehicleCondition(null);
       return;
     }
     let mounted = true;
+    setLoadingCondition(true);
+
     contractService
       .getVehicleBookedSlots(Number(formData.vehicleId))
       .then((slots) => {
@@ -237,6 +322,19 @@ const CreateBookingPage = () => {
       .catch(() => {
         if (mounted) setBookedSlots([]);
       });
+
+    vehicleService
+      .getVehicleCondition(Number(formData.vehicleId))
+      .then((condition) => {
+        if (mounted) setVehicleCondition(condition || null);
+      })
+      .catch(() => {
+        if (mounted) setVehicleCondition(null);
+      })
+      .finally(() => {
+        if (mounted) setLoadingCondition(false);
+      });
+
     return () => {
       mounted = false;
     };
@@ -291,12 +389,55 @@ const CreateBookingPage = () => {
     return { duration, exactDays, remainingHours, total, depositAmount };
   }, [formData.startTime, formData.endTime, dailyRate]);
 
+  const activeUser = freshUser || user;
+
+  const previewUser = useMemo(
+    () => ({
+      ...(activeUser || {}),
+      personalIdImage: renterIdCardImage || '',
+      licenseImage: renterLicenseImage || '',
+    }),
+    [activeUser, renterIdCardImage, renterLicenseImage]
+  );
+
   const missingProfileFields = useMemo(() => {
     const missing = [];
-    if (!user?.phone) missing.push('Số điện thoại');
-    if (!user?.address) missing.push('Địa chỉ');
+    if (!activeUser?.phone) missing.push('Số điện thoại');
+    if (!activeUser?.address) missing.push('Địa chỉ');
+    if (!activeUser?.dateOfBirth) missing.push('Ngày sinh');
     return missing;
-  }, [user]);
+  }, [activeUser]);
+
+  const depositTransferContent = useMemo(
+    () => `EVR COC U${activeUser?.userId || '0'} ${(selectedVehicle?.plateNumber || 'XE').replace(/[^a-zA-Z0-9]/g, '')}`,
+    [activeUser?.userId, selectedVehicle?.plateNumber]
+  );
+
+  const vietQrUrl = useMemo(() => {
+    if (!rentalSummary.depositAmount) return '';
+    const params = new URLSearchParams({
+      amount: String(rentalSummary.depositAmount),
+      addInfo: depositTransferContent,
+      accountName: 'CONG TY CO PHAN EVR FLEET',
+    });
+    return `https://img.vietqr.io/image/VCB-103888688888-compact2.png?${params.toString()}`;
+  }, [rentalSummary.depositAmount, depositTransferContent]);
+
+  const handleCopyText = async (key, text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField(key);
+      setTimeout(() => setCopiedField(''), 1800);
+    } catch {
+      // Ignore clipboard permission errors on non-HTTPS origins
+    }
+  };
+
+  const formatCountdown = (secs) => {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -316,31 +457,78 @@ const CreateBookingPage = () => {
     setSuccess(null);
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  const validateBeforePayment = () => {
     setError(null);
     setSuccess(null);
     setTermsError('');
+    setDocumentsError('');
+
+    if (!formData.stationId || !formData.vehicleId) {
+      setError('Vui lòng chọn trạm và xe cần thuê trước khi đặt cọc.');
+      return false;
+    }
 
     if (!formData.startTime || !formData.endTime) {
       setError('Vui lòng chọn đầy đủ thời gian nhận xe và trả xe.');
-      return;
+      return false;
     }
 
     if (new Date(formData.endTime) <= new Date(formData.startTime)) {
       setError('Thời gian trả xe phải sau thời gian nhận xe.');
-      return;
+      return false;
+    }
+
+    if (conflictingSlot) {
+      setError('Khung giờ đã chọn bị trùng lịch. Vui lòng chọn khung giờ khác hoặc đổi xe.');
+      return false;
+    }
+
+    if (!renterIdCardImage || !renterLicenseImage) {
+      const msg =
+        'Vui lòng tải lên đầy đủ ảnh CCCD/CMND và Giấy phép lái xe ô tô (GPLX) hợp lệ. Người chưa có bằng lái không đủ điều kiện làm hợp đồng thuê xe tự lái.';
+      setDocumentsError(msg);
+      setError(msg);
+      return false;
     }
 
     if (!agreedToTerms) {
-      setTermsError('Vui lòng đọc và đánh dấu đồng ý điều khoản đặt cọc & hợp đồng trước khi tiếp tục.');
+      setTermsError('Vui lòng đọc và đánh dấu đồng ý điều khoản hợp đồng, phạt nguội, hư hỏng & đặt cọc trước khi tiếp tục.');
       setError('Vui lòng đánh dấu đồng ý điều khoản hợp đồng bên dưới.');
-      return;
+      return false;
     }
 
+    return true;
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    if (!validateBeforePayment()) return;
+    setQrImgFailed(false);
+    setQrCountdown(15 * 60);
+    setQrModalOpen(true);
+  };
+
+  const handleConfirmDepositPayment = async () => {
+    if (loading) return;
+    setError(null);
     setLoading(true);
 
     try {
+      const docsChanged =
+        renterIdCardImage !== (activeUser?.personalIdImage || '') ||
+        renterLicenseImage !== (activeUser?.licenseImage || '');
+
+      if (docsChanged && activeUser?.userId) {
+        const updatedProfile = await userService.updateUser(activeUser.userId, {
+          personalIdImage: renterIdCardImage,
+          licenseImage: renterLicenseImage,
+        });
+        if (updatedProfile) {
+          setFreshUser(updatedProfile);
+          updateUser(updatedProfile);
+        }
+      }
+
       const contractPayload = {
         vehicle: { vehicleId: Number(formData.vehicleId) },
         station: { stationId: Number(formData.stationId) },
@@ -352,9 +540,10 @@ const CreateBookingPage = () => {
 
       const created = await contractService.createContract(
         contractPayload,
-        user.userId,
+        activeUser.userId,
         'VNPAY'
       );
+      setQrModalOpen(false);
       setCreatedAppointment({
         contractId: created?.contractId,
         startTime: formData.startTime,
@@ -370,6 +559,7 @@ const CreateBookingPage = () => {
         `Đã thanh toán cọc ${rentalSummary.depositAmount.toLocaleString('vi-VN')} ₫ & tạo lịch hẹn nhận xe #${created?.contractId || ''} thành công!`
       );
     } catch (err) {
+      setQrModalOpen(false);
       setError(err.response?.data?.message || 'Không thể đặt cọc và tạo lịch hẹn nhận xe. Vui lòng thử lại.');
     } finally {
       setLoading(false);
@@ -550,6 +740,275 @@ const CreateBookingPage = () => {
                   />
                 </div>
 
+                {selectedVehicle && (
+                  <div className="booking-create__condition-box" aria-live="polite">
+                    <div className="booking-create__condition-head">
+                      <div>
+                        <span className="booking-create__deposit-eyebrow">
+                          Tình trạng xe thực tế trước khi đặt
+                        </span>
+                        <h3>
+                          {selectedVehicle.model?.brand ? `${selectedVehicle.model.brand} ` : ''}
+                          {selectedVehicle.model?.modelName || selectedVehicle.model?.name || 'Xe điện'} —{' '}
+                          <span className="text-muted">{selectedVehicle.plateNumber}</span>
+                        </h3>
+                      </div>
+                      <span
+                        className={`booking-create__condition-badge booking-create__condition-badge--${(
+                          vehicleCondition?.conditionGrade || 'EXCELLENT'
+                        ).toLowerCase()}`}
+                      >
+                        {vehicleCondition?.conditionGrade === 'GOOD_WITH_NOTES'
+                          ? '⚠ '
+                          : vehicleCondition?.conditionGrade === 'MAINTENANCE'
+                            ? '🔧 '
+                            : '✓ '}
+                        {vehicleCondition?.conditionLabel || 'Đạt chuẩn bàn giao'}
+                      </span>
+                    </div>
+
+                    {loadingCondition ? (
+                      <div className="d-flex align-items-center gap-2 py-2 text-muted small">
+                        <LoadingSpinner size="sm" />
+                        <span>Đang tải hồ sơ kiểm định tình trạng xe...</span>
+                      </div>
+                    ) : (
+                      <>
+                        {(() => {
+                          const batteryVal = Math.max(
+                            0,
+                            Math.min(100, Number(vehicleCondition?.batteryLevel ?? selectedVehicle.batteryLevel ?? 0))
+                          );
+                          const batteryTone = batteryVal >= 70 ? 'high' : batteryVal >= 40 ? 'medium' : 'low';
+                          const estRange = vehicleCondition?.estimatedRangeKm;
+                          const fullRange = vehicleCondition?.fullRangeKm;
+                          return (
+                            <div className="booking-create__battery-card">
+                              <div className="booking-create__battery-top">
+                                <span>Mức pin hiện tại &amp; Quãng đường dự kiến</span>
+                                <strong>
+                                  {batteryVal}% Pin
+                                  {estRange != null ? ` • Ước tính đi được ~${estRange} km` : ''}
+                                  {fullRange ? ` (đầy pin ~${fullRange} km)` : ''}
+                                </strong>
+                              </div>
+                              <div className="booking-create__battery-track" role="progressbar" aria-valuenow={batteryVal} aria-valuemin={0} aria-valuemax={100}>
+                                <div
+                                  className={`booking-create__battery-fill booking-create__battery-fill--${batteryTone}`}
+                                  style={{ width: `${batteryVal}%` }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })()}
+
+                        <div className="booking-create__condition-metrics">
+                          <div className="booking-create__condition-metric">
+                            <span>Trạng thái sẵn sàng</span>
+                            <strong>
+                              {VEHICLE_STATUS_VI[(selectedVehicle.status || '').toUpperCase()] || selectedVehicle.status || 'Sẵn sàng'}
+                            </strong>
+                          </div>
+                          <div className="booking-create__condition-metric">
+                            <span>Số km đã đi (ODO)</span>
+                            <strong>
+                              {selectedVehicle.mileage != null
+                                ? `${Number(selectedVehicle.mileage).toLocaleString('vi-VN')} km`
+                                : 'Chưa cập nhật'}
+                            </strong>
+                          </div>
+                          <div className="booking-create__condition-metric">
+                            <span>Bảo dưỡng gần nhất</span>
+                            <strong>
+                              {formatDateOnlyVi(vehicleCondition?.lastMaintenanceDate || selectedVehicle.lastMaintenanceDate)}
+                            </strong>
+                          </div>
+                          <div className="booking-create__condition-metric">
+                            <span>Phân khúc / Loại xe</span>
+                            <strong>{selectedVehicle.model?.vehicleType || 'Xe điện EV'}</strong>
+                          </div>
+                        </div>
+
+                        {Array.isArray(vehicleCondition?.features) && vehicleCondition.features.length > 0 && (
+                          <div className="booking-create__features">
+                            <span className="booking-create__features-label">Trang bị nổi bật:</span>
+                            <div className="booking-create__features-list">
+                              {vehicleCondition.features.map((feat) => (
+                                <span key={feat} className="booking-create__feature-chip">
+                                  {feat}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {Array.isArray(vehicleCondition?.checklist) && vehicleCondition.checklist.length > 0 && (
+                          <div className="booking-create__checklist">
+                            {vehicleCondition.checklist.map((item) => (
+                              <div
+                                key={item.key}
+                                className={`booking-create__check-item${
+                                  item.status === 'NOTICE' ? ' booking-create__check-item--notice' : ''
+                                }`}
+                              >
+                                <span className="booking-create__check-icon" aria-hidden="true">
+                                  {item.status === 'NOTICE' ? '⚠' : '✓'}
+                                </span>
+                                <div>
+                                  <strong>{item.title}</strong>
+                                  <p>{item.detail}</p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {Array.isArray(vehicleCondition?.activeDamages) && vehicleCondition.activeDamages.length > 0 && (
+                          <div className="booking-create__inspection-note booking-create__inspection-note--warn">
+                            <div className="booking-create__inspection-meta">
+                              <strong>
+                                ⚠ Danh sách lỗi hiện hữu đã ghi nhận trước khi đặt ({vehicleCondition.activeDamages.length}):
+                              </strong>
+                              <span>Dữ liệu đối chiếu khi bàn giao &amp; trả xe</span>
+                            </div>
+                            <div className="d-grid gap-2 mt-1">
+                              {vehicleCondition.activeDamages.map((dmg) => (
+                                <div key={dmg.damageId} className="bg-white border rounded p-2 small">
+                                  <div>
+                                    <code>{dmg.damageCode}</code> · <strong>{dmg.location}</strong> (
+                                    {DAMAGE_SEVERITY_VI[dmg.severity] || dmg.severity}
+                                    {dmg.affectsSafety ? ' — Ảnh hưởng an toàn' : ' — Đủ điều kiện vận hành'})
+                                  </div>
+                                  <div>{dmg.description}</div>
+                                  {[...(dmg.beforePhotos || []), ...(dmg.beforeVideos || [])].length > 0 && (
+                                    <div className="d-flex flex-wrap gap-2 mt-1">
+                                      {[...(dmg.beforePhotos || []), ...(dmg.beforeVideos || [])].map((url) => {
+                                        const src = resolveMediaUrl(url);
+                                        if (!src) return null;
+                                        return isVideoMedia(src) ? (
+                                          <video key={url} src={src} controls style={{ width: 108, height: 76, borderRadius: 8 }} />
+                                        ) : (
+                                          <a key={url} href={src} target="_blank" rel="noreferrer">
+                                            <img
+                                              src={src}
+                                              alt={dmg.location}
+                                              style={{ width: 96, height: 70, objectFit: 'cover', borderRadius: 8 }}
+                                            />
+                                          </a>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {vehicleCondition?.latestInspection && (
+                          <div
+                            className={`booking-create__inspection-note${
+                              vehicleCondition.latestInspection.hasNotice
+                                ? ' booking-create__inspection-note--warn'
+                                : ''
+                            }`}
+                          >
+                            <div className="booking-create__inspection-meta">
+                              <strong>
+                                {vehicleCondition.latestInspection.hasNotice
+                                  ? '⚠ Ghi nhận tình trạng xe gần nhất (vết cũ đã lưu trên biên bản):'
+                                  : '✓ Biên bản kiểm tra gần nhất của nhân viên trạm:'}
+                              </strong>
+                              <span>
+                                {REPORT_TYPE_VI[vehicleCondition.latestInspection.reportType] || 'Kiểm tra tại trạm'} •{' '}
+                                {formatDisplayDateTime(vehicleCondition.latestInspection.reportTime)} • NV:{' '}
+                                {vehicleCondition.latestInspection.staffName}
+                              </span>
+                            </div>
+                            <p>
+                              {vehicleCondition.latestInspection.damageDescription ||
+                                'Xe nguyên vẹn, không ghi nhận hư hỏng hay trầy xước.'}
+                            </p>
+                          </div>
+                        )}
+
+                        {vehicleCondition?.latestMaintenance && (
+                          <div className="booking-create__maint-row">
+                            <span>
+                              🔧 <strong>Lịch sử bảo dưỡng gần nhất:</strong>{' '}
+                              {vehicleCondition.latestMaintenance.issueDescription} (
+                              {MAINTENANCE_STATUS_VI[vehicleCondition.latestMaintenance.status] ||
+                                vehicleCondition.latestMaintenance.status}
+                              )
+                              {vehicleCondition.latestMaintenance.remarks
+                                ? ` — ${vehicleCondition.latestMaintenance.remarks}`
+                                : ''}
+                            </span>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
+
+                <div className={`booking-create__docs-box${documentsError ? ' booking-create__docs-box--error' : ''}`}>
+                  <div className="booking-create__docs-head">
+                    <div>
+                      <span className="booking-create__deposit-eyebrow">
+                        Bước 2 • Giấy tờ thuê xe tự lái (chỉ yêu cầu khi làm hợp đồng)
+                      </span>
+                      <h3>Tải lên CCCD &amp; Giấy phép lái xe ô tô (GPLX)</h3>
+                    </div>
+                    <span
+                      className={`booking-create__docs-status${
+                        renterIdCardImage && renterLicenseImage ? ' is-ready' : ''
+                      }`}
+                    >
+                      {renterIdCardImage && renterLicenseImage
+                        ? docsPreloaded
+                          ? '✓ Tự động dùng lại từ hồ sơ'
+                          : '✓ Đã đủ giấy tờ'
+                        : 'Bắt buộc khi thuê xe'}
+                    </span>
+                  </div>
+
+                  <p className="booking-create__docs-desc">
+                    {docsPreloaded
+                      ? 'Hệ thống tự động điền lại ảnh CCCD & GPLX từ lần thuê trước để bạn không phải tải lại (bạn vẫn có thể bấm Đổi ảnh nếu giấy tờ thay đổi).'
+                      : 'Tài khoản không cần nộp giấy tờ khi đăng ký — bạn chỉ cần tải ảnh CCCD/CMND và GPLX ô tô hợp lệ khi làm hợp đồng thuê xe tự lái. Người chưa có bằng lái không đủ điều kiện nhận xe.'}
+                  </p>
+
+                  <div className="booking-create__docs-grid">
+                    <ImageUploadBox
+                      label="Ảnh Căn cước công dân (CCCD / CMND)"
+                      value={renterIdCardImage}
+                      onChange={(val) => {
+                        setRenterIdCardImage(val);
+                        setDocsPreloaded(false);
+                        setDocumentsError('');
+                        setError(null);
+                      }}
+                      required
+                      helperText="Chụp rõ mặt trước CCCD còn hiệu lực (PNG, JPG, WEBP)."
+                      disabled={loading || Boolean(createdAppointment)}
+                    />
+                    <ImageUploadBox
+                      label="Ảnh Giấy phép lái xe ô tô (GPLX)"
+                      value={renterLicenseImage}
+                      onChange={(val) => {
+                        setRenterLicenseImage(val);
+                        setDocsPreloaded(false);
+                        setDocumentsError('');
+                        setError(null);
+                      }}
+                      required
+                      helperText="Bắt buộc có GPLX ô tô (hạng B1/B2+) để làm hợp đồng thuê xe tự lái."
+                      disabled={loading || Boolean(createdAppointment)}
+                    />
+                  </div>
+                  {documentsError && <div className="booking-create__docs-error">{documentsError}</div>}
+                </div>
+
                 <ContractDocument
                   isDraft
                   compact
@@ -557,7 +1016,7 @@ const CreateBookingPage = () => {
                   title="Xem trước Mẫu Hợp đồng & Điều khoản thuê xe"
                   station={selectedStation}
                   vehicle={selectedVehicle}
-                  user={user}
+                  user={previewUser}
                   startTime={formData.startTime}
                   endTime={formData.endTime}
                   dailyRate={dailyRate}
@@ -568,8 +1027,8 @@ const CreateBookingPage = () => {
                 <div className="booking-create__deposit-box">
                   <div className="booking-create__deposit-head">
                     <div>
-                      <span className="booking-create__deposit-eyebrow">Bước 3 • Đặt cọc giữ xe qua mã QR (30%)</span>
-                      <h3>Quét mã QR để thanh toán tiền cọc &amp; nhận lịch hẹn</h3>
+                      <span className="booking-create__deposit-eyebrow">Bước 3 • Chính sách đặt cọc giữ xe minh bạch (30%)</span>
+                      <h3>Tóm tắt tiền cọc VietQR &amp; đối trừ khi trả xe</h3>
                     </div>
                     <strong className="booking-create__deposit-amount">
                       {rentalSummary.depositAmount > 0
@@ -578,50 +1037,32 @@ const CreateBookingPage = () => {
                     </strong>
                   </div>
 
-                  <p className="booking-create__deposit-desc">
-                    Tiền cọc được giữ an toàn (<strong>HELD</strong>) để khóa lịch xe cho bạn và <strong>hoàn lại 100%</strong> khi trả xe hoặc hủy trước lúc nhận xe. Bạn sẽ <strong>ký hợp đồng chính thức và xuất trình CCCD tại trạm</strong> khi đến nhận xe.
-                  </p>
-
-                  <div className="booking-create__qr-card">
-                    <div className="booking-create__qr-frame">
-                      <DepositQrSvg
-                        payload={`EVR-VIETQR|${user?.userId || 0}|${selectedVehicle?.plateNumber || 'EV'}|${rentalSummary.depositAmount}`}
-                      />
-                      <span className="booking-create__qr-caption">VietQR • EVR Fleet</span>
+                  <div className="booking-create__deposit-breakdown">
+                    <div className="booking-create__deposit-stat">
+                      <span>Tổng tiền thuê dự kiến</span>
+                      <strong>{rentalSummary.total > 0 ? `${rentalSummary.total.toLocaleString('vi-VN')} ₫` : '—'}</strong>
                     </div>
-
-                    <div className="booking-create__qr-info">
-                      <div className="booking-create__qr-row">
-                        <span>Ngân hàng</span>
-                        <strong>Vietcombank (VCB)</strong>
-                      </div>
-                      <div className="booking-create__qr-row">
-                        <span>Số tài khoản</span>
-                        <strong>1038 8868 8888</strong>
-                      </div>
-                      <div className="booking-create__qr-row">
-                        <span>Chủ tài khoản</span>
-                        <strong>CONG TY CO PHAN EVR FLEET</strong>
-                      </div>
-                      <div className="booking-create__qr-row">
-                        <span>Số tiền cọc</span>
-                        <strong className="text-success">
-                          {rentalSummary.depositAmount > 0
-                            ? `${rentalSummary.depositAmount.toLocaleString('vi-VN')} ₫`
-                            : 'Chưa tính (chọn giờ thuê)'}
-                        </strong>
-                      </div>
-                      <div className="booking-create__qr-row">
-                        <span>Nội dung CK</span>
-                        <strong>
-                          {`EVR COC U${user?.userId || '0'} ${(selectedVehicle?.plateNumber || 'XE').replace(/\s+/g, '')}`}
-                        </strong>
-                      </div>
-                      <p className="booking-create__qr-hint">
-                        Mở ứng dụng ngân hàng hoặc ví điện tử bất kỳ để quét mã QR trên, sau đó bấm nút xác nhận bên dưới để nhận phiếu hẹn nhận xe.
-                      </p>
+                    <div className="booking-create__deposit-stat booking-create__deposit-stat--highlight">
+                      <span>Thanh toán cọc ngay (30%)</span>
+                      <strong>
+                        {rentalSummary.depositAmount > 0 ? `${rentalSummary.depositAmount.toLocaleString('vi-VN')} ₫` : '—'}
+                      </strong>
+                    </div>
+                    <div className="booking-create__deposit-stat">
+                      <span>Thực chi thêm dự kiến khi trả xe</span>
+                      <strong>
+                        {rentalSummary.total > 0
+                          ? `${Math.max(0, rentalSummary.total - rentalSummary.depositAmount).toLocaleString('vi-VN')} ₫`
+                          : '—'}
+                      </strong>
                     </div>
                   </div>
+
+                  <ul className="booking-create__deposit-rules">
+                    <li><strong>Mức cọc hợp lý:</strong> 30% tổng tiền thuê (tối thiểu 200.000 ₫, tối đa 2.000.000 ₫, không vượt quá tổng giá trị hợp đồng).</li>
+                    <li><strong>Hoàn cọc 100%:</strong> Khi hủy hợp đồng trước giờ nhận xe (trạng thái <code>PENDING</code>) hoặc bàn giao trả xe nguyên vẹn theo biên bản <code>POST_RENTAL</code>.</li>
+                    <li><strong>An toàn giao dịch:</strong> Sau khi đánh dấu đồng ý điều khoản và bấm nút bên dưới, hệ thống sẽ mở mã <strong>VietQR chính xác theo số tiền cọc</strong> để bạn quét thanh toán và nhận phiếu hẹn ngay.</li>
+                  </ul>
                 </div>
 
                 <div className={`booking-create__terms${termsError ? ' booking-create__terms--error' : ''}`}>
@@ -638,7 +1079,7 @@ const CreateBookingPage = () => {
                       }}
                     />
                     <span>
-                      Tôi đã đọc kỹ điều khoản hợp đồng, quy định phạt trả xe trễ hạn, đồng ý thanh toán <strong>tiền cọc giữ chỗ</strong> và sẽ mang CCCD + GPLX gốc đến trạm đúng hẹn để ký hợp đồng &amp; nhận xe.
+                      Tôi đã đọc kỹ <strong>8 Điều khoản hợp đồng</strong> (bao gồm quy định tiền cọc, phạt trả xe trễ hạn, <strong>phạt nguội giao thông, xử lý hư hỏng/tai nạn và bảo dưỡng pin</strong>) và cam kết mang CCCD + GPLX gốc đến trạm đúng hẹn.
                     </span>
                   </label>
                   {termsError && <div className="booking-create__terms-error">{termsError}</div>}
@@ -668,9 +1109,9 @@ const CreateBookingPage = () => {
                       {loading ? (
                         <LoadingSpinner size="sm" />
                       ) : rentalSummary.depositAmount > 0 ? (
-                        `Tôi đã quét QR đặt cọc ${rentalSummary.depositAmount.toLocaleString('vi-VN')} ₫ & Nhận lịch hẹn`
+                        `Tiếp tục quét mã VietQR đặt cọc (${rentalSummary.depositAmount.toLocaleString('vi-VN')} ₫)`
                       ) : (
-                        'Xác nhận đã quét QR đặt cọc & Nhận lịch hẹn'
+                        'Tiếp tục quét mã VietQR đặt cọc'
                       )}
                     </button>
                     <button type="button" className="btn btn-link" onClick={() => navigate(-1)}>
@@ -692,6 +1133,9 @@ const CreateBookingPage = () => {
                         </span>
                         <span style={{ color: '#0f766e', fontWeight: 700, marginTop: '0.25rem' }}>
                           Tiền cọc giữ chỗ (30%): {rentalSummary.depositAmount.toLocaleString('vi-VN')} ₫
+                        </span>
+                        <span style={{ color: 'var(--evr-muted)', fontSize: '0.84rem' }}>
+                          Thực chi thêm dự kiến khi trả xe: {Math.max(0, rentalSummary.total - rentalSummary.depositAmount).toLocaleString('vi-VN')} ₫
                         </span>
                       </>
                     )}
@@ -749,24 +1193,29 @@ const CreateBookingPage = () => {
                       <div className="booking-create__vehicle-specs">
                         <div className="booking-create__spec-item">
                           <span className="booking-create__spec-label">Mức pin</span>
-                          <strong className="booking-create__spec-value">{selectedVehicle.batteryLevel ?? 0}%</strong>
+                          <strong className="booking-create__spec-value">
+                            {selectedVehicle.batteryLevel ?? 0}%
+                            {vehicleCondition?.estimatedRangeKm != null ? ` (~${vehicleCondition.estimatedRangeKm} km)` : ''}
+                          </strong>
                         </div>
                         <div className="booking-create__spec-item">
                           <span className="booking-create__spec-label">Trạng thái</span>
-                          <strong className="booking-create__spec-value">{selectedVehicle.status || '—'}</strong>
-                        </div>
-                        <div className="booking-create__spec-item">
-                          <span className="booking-create__spec-label">Số km</span>
                           <strong className="booking-create__spec-value">
-                            {selectedVehicle.mileage ? `${selectedVehicle.mileage.toLocaleString('vi-VN')} km` : '—'}
+                            {VEHICLE_STATUS_VI[(selectedVehicle.status || '').toUpperCase()] || selectedVehicle.status || '—'}
                           </strong>
                         </div>
-                        {selectedVehicle.model?.vehicleType && (
-                          <div className="booking-create__spec-item">
-                            <span className="booking-create__spec-label">Loại xe</span>
-                            <strong className="booking-create__spec-value">{selectedVehicle.model.vehicleType}</strong>
-                          </div>
-                        )}
+                        <div className="booking-create__spec-item">
+                          <span className="booking-create__spec-label">Số km (ODO)</span>
+                          <strong className="booking-create__spec-value">
+                            {selectedVehicle.mileage ? `${Number(selectedVehicle.mileage).toLocaleString('vi-VN')} km` : '—'}
+                          </strong>
+                        </div>
+                        <div className="booking-create__spec-item">
+                          <span className="booking-create__spec-label">Bảo dưỡng gần nhất</span>
+                          <strong className="booking-create__spec-value">
+                            {formatDateOnlyVi(vehicleCondition?.lastMaintenanceDate || selectedVehicle.lastMaintenanceDate)}
+                          </strong>
+                        </div>
                       </div>
                       <small>Giá thuê mẫu xe: {dailyRate.toLocaleString('vi-VN')} ₫/ngày.</small>
                       <div className="booking-create__booked-slots" style={{ marginTop: '12px' }}>
@@ -806,6 +1255,130 @@ const CreateBookingPage = () => {
             </section>
           </>
         )}
+
+        {qrModalOpen &&
+          createPortal(
+            <div
+              className="booking-qr-modal-backdrop"
+              role="presentation"
+              onClick={() => !loading && setQrModalOpen(false)}
+            >
+              <div
+                className="booking-qr-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="booking-qr-modal-title"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="booking-qr-modal__header">
+                  <div>
+                    <span className="booking-create__deposit-eyebrow">Thanh toán cọc an toàn • VietQR 24/7</span>
+                    <h3 id="booking-qr-modal-title">Quét mã QR để đặt cọc giữ xe</h3>
+                  </div>
+                  <div className="booking-qr-modal__timer-wrap">
+                    <span className="booking-qr-modal__timer">⏱ {formatCountdown(qrCountdown)}</span>
+                    <button
+                      type="button"
+                      className="booking-qr-modal__close"
+                      aria-label="Đóng"
+                      onClick={() => setQrModalOpen(false)}
+                      disabled={loading}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+
+                <div className="booking-create__qr-card">
+                  <div className="booking-create__qr-frame">
+                    {vietQrUrl && !qrImgFailed ? (
+                      <img
+                        src={vietQrUrl}
+                        alt="Mã VietQR đặt cọc EVR Fleet"
+                        className="booking-create__qr-img"
+                        onError={() => setQrImgFailed(true)}
+                      />
+                    ) : (
+                      <DepositQrSvg
+                        payload={`EVR-VIETQR|${activeUser?.userId || 0}|${selectedVehicle?.plateNumber || 'EV'}|${rentalSummary.depositAmount}`}
+                      />
+                    )}
+                    <span className="booking-create__qr-caption">VietQR • EVR Fleet</span>
+                  </div>
+
+                  <div className="booking-create__qr-info">
+                    <div className="booking-create__qr-row">
+                      <span>Ngân hàng</span>
+                      <strong>Vietcombank (VCB)</strong>
+                    </div>
+                    <div className="booking-create__qr-row">
+                      <span>Số tài khoản</span>
+                      <div className="booking-create__qr-copy-wrap">
+                        <strong>1038 8868 8888</strong>
+                        <button
+                          type="button"
+                          className="booking-create__copy-btn"
+                          onClick={() => handleCopyText('acc', '103888688888')}
+                        >
+                          {copiedField === 'acc' ? '✓ Đã copy' : 'Copy'}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="booking-create__qr-row">
+                      <span>Chủ tài khoản</span>
+                      <strong>CONG TY CO PHAN EVR FLEET</strong>
+                    </div>
+                    <div className="booking-create__qr-row">
+                      <span>Số tiền cọc (30%)</span>
+                      <strong className="text-success" style={{ fontSize: '1.05rem' }}>
+                        {rentalSummary.depositAmount.toLocaleString('vi-VN')} ₫
+                      </strong>
+                    </div>
+                    <div className="booking-create__qr-row">
+                      <span>Nội dung CK</span>
+                      <div className="booking-create__qr-copy-wrap">
+                        <strong>{depositTransferContent}</strong>
+                        <button
+                          type="button"
+                          className="booking-create__copy-btn"
+                          onClick={() => handleCopyText('ref', depositTransferContent)}
+                        >
+                          {copiedField === 'ref' ? '✓ Đã copy' : 'Copy'}
+                        </button>
+                      </div>
+                    </div>
+                    <p className="booking-create__qr-hint">
+                      Tiền cọc được giữ ở trạng thái <strong>HELD</strong> và <strong>hoàn lại 100%</strong> khi hủy hợp đồng trước giờ nhận hoặc hoàn tất trả xe nguyên vẹn.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="booking-qr-modal__footer">
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary"
+                    onClick={() => setQrModalOpen(false)}
+                    disabled={loading}
+                  >
+                    Quay lại kiểm tra
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={handleConfirmDepositPayment}
+                    disabled={loading}
+                  >
+                    {loading ? (
+                      <LoadingSpinner size="sm" />
+                    ) : (
+                      `Tôi đã chuyển khoản ${rentalSummary.depositAmount.toLocaleString('vi-VN')} ₫ — Nhận lịch hẹn`
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body
+          )}
       </div>
     </CustomerLayout>
   );

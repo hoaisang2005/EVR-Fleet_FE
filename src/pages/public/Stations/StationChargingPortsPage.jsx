@@ -57,7 +57,7 @@ const StationChargingPortsPage = () => {
 
   return (
     <MainLayout>
-      <div className="container evr-charging-page">
+      <div className="evr-charging-page">
         <section className="evr-charging-hero">
           <div>
             <span className="evr-charging-hero__eyebrow">Trụ sạc điện tại trạm</span>
@@ -92,29 +92,32 @@ const StationChargingPortsPage = () => {
           </div>
         </section>
 
-        <section className="evr-charging-card">
-          <div className="evr-charging-toolbar">
-            <div className="evr-charging-field">
-              <label htmlFor="chargerType">Loại sạc</label>
+        <section className="evr-charging-toolbar">
+          <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: 'var(--evr-text)' }}>
+            Danh sách trụ sạc ({filteredPorts.length})
+          </h2>
+          <div className="evr-charging-toolbar__filters">
+            <div className="evr-charging-field" style={{ minWidth: 180 }}>
               <select
                 id="chargerType"
+                aria-label="Lọc loại sạc"
                 value={chargerTypeFilter}
                 onChange={(e) => setChargerTypeFilter(e.target.value)}
               >
                 <option value="">Tất cả loại sạc</option>
-                <option value="AC_STANDARD">AC Tiêu chuẩn</option>
-                <option value="DC_FAST">DC Sạc nhanh</option>
-                <option value="DC_ULTRA_FAST">DC Siêu nhanh</option>
+                <option value="AC_STANDARD">AC Standard</option>
+                <option value="DC_FAST">DC Fast</option>
+                <option value="DC_ULTRA_FAST">DC Ultra-Fast</option>
               </select>
             </div>
-            <div className="evr-charging-field">
-              <label htmlFor="connectorType">Chuẩn đầu nối</label>
+            <div className="evr-charging-field" style={{ minWidth: 170 }}>
               <select
                 id="connectorType"
+                aria-label="Lọc chuẩn đầu nối"
                 value={connectorFilter}
                 onChange={(e) => setConnectorFilter(e.target.value)}
               >
-                <option value="">Tất cả đầu nối</option>
+                <option value="">Tất cả chuẩn cổng</option>
                 <option value="TYPE_2">Type 2</option>
                 <option value="CCS2">CCS2</option>
                 <option value="CHADEMO">CHAdeMO</option>
@@ -145,7 +148,7 @@ const StationChargingPortsPage = () => {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                     <div>
                       <strong style={{ fontSize: '1.15rem', color: 'var(--evr-text)' }}>
-                        Trụ {port.portCode}
+                        {port.portCode}{port.portName ? ` — ${port.portName}` : ''}
                       </strong>
                       <div style={{ fontSize: '0.85rem', color: 'var(--evr-muted)' }}>
                         {CHARGER_TYPE_LABELS[port.chargerType] || port.chargerType}
@@ -157,7 +160,7 @@ const StationChargingPortsPage = () => {
                   </div>
 
                   <div className="evr-charging-kv">
-                    <span>Đầu nối</span>
+                    <span>Chuẩn cổng</span>
                     <strong>{port.connectorType}</strong>
                   </div>
                   <div className="evr-charging-kv">
@@ -165,17 +168,24 @@ const StationChargingPortsPage = () => {
                     <strong>{port.maxPowerKw} kW</strong>
                   </div>
                   <div className="evr-charging-kv">
-                    <span>Giá điện</span>
-                    <strong>{formatCurrency(port.pricePerKwh)} / kWh</strong>
-                  </div>
-                  <div className="evr-charging-kv">
-                    <span>Phí giữ chỗ</span>
+                    <span>Phí giữ trụ</span>
                     <strong>{formatCurrency(port.hourlyRate)} / giờ</strong>
                   </div>
                   <div className="evr-charging-kv">
-                    <span>Phí quá giờ</span>
+                    <span>Đơn giá điện</span>
+                    <strong>{formatCurrency(port.pricePerKwh)} / kWh</strong>
+                  </div>
+                  <div className="evr-charging-kv">
+                    <span>Phí quá giờ (ân hạn {port.overtimeGraceMinutes ?? 15}p)</span>
                     <strong>{formatCurrency(port.idleFeePerMinute)} / phút</strong>
                   </div>
+                  <div className="evr-charging-kv">
+                    <span>Tiền cọc trụ (tách riêng)</span>
+                    <strong style={{ color: 'var(--evr-primary)' }}>{formatCurrency(port.depositAmount ?? 100000)}</strong>
+                  </div>
+                  {port.notes && (
+                    <p style={{ margin: '8px 0 0', fontSize: '0.82rem', color: 'var(--evr-muted)' }}>{port.notes}</p>
+                  )}
 
                   <div style={{ marginTop: 16 }}>
                     {bookable ? (

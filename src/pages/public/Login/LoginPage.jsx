@@ -6,6 +6,7 @@ import FormInput from '@components/forms/FormInput/FormInput';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
 import LoadingSpinner from '@components/common/LoadingSpinner';
+import GoogleSignInButton from '@components/common/GoogleSignInButton/GoogleSignInButton';
 
 import './LoginPage.css';
 
@@ -38,6 +39,23 @@ const LoginPage = () => {
     setError(null);
   };
 
+  const redirectByRole = (response) => {
+    const role = (response?.user?.role || '').toUpperCase();
+
+    switch (role) {
+      case 'ADMIN':
+        navigate('/admin/dashboard', { replace: true });
+        break;
+      case 'STAFF':
+        navigate('/staff/dashboard', { replace: true });
+        break;
+      case 'CUSTOMER':
+      default:
+        navigate('/', { replace: true });
+        break;
+    }
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError(null);
@@ -45,20 +63,7 @@ const LoginPage = () => {
 
     try {
       const response = await login(formData.email, formData.password);
-      const role = (response.user?.role || '').toUpperCase();
-
-      switch (role) {
-        case 'ADMIN':
-          navigate('/admin/dashboard', { replace: true });
-          break;
-        case 'STAFF':
-          navigate('/staff/dashboard', { replace: true });
-          break;
-        case 'CUSTOMER':
-        default:
-          navigate('/', { replace: true });
-          break;
-      }
+      redirectByRole(response);
     } catch (err) {
       setError(err.response?.data?.message || 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.');
     } finally {
@@ -131,6 +136,12 @@ const LoginPage = () => {
                 <button type="submit" className="btn btn-primary btn-lg w-100 login-card__submit" disabled={loading}>
                   {loading ? <LoadingSpinner size="sm" /> : 'Đăng nhập'}
                 </button>
+                <GoogleSignInButton
+                  mode="signin"
+                  onSuccess={redirectByRole}
+                  onError={setError}
+                  disabled={loading}
+                />
                 <div className="login-card__meta">
                   <span>Bạn chưa có tài khoản?</span>
                   <Link to="/register">Đăng ký ngay</Link>

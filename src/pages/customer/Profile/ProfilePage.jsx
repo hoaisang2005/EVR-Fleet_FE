@@ -5,6 +5,8 @@ import { userService } from '@services/user.service';
 import MainLayout from '@components/layout/MainLayout/MainLayout';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
+import { formatIsoToDisplay } from '@utils/dateTime';
+import { resolveMediaUrl } from '@utils/mediaUrl';
 
 import './ProfilePage.css';
 
@@ -44,7 +46,7 @@ const ProfilePage = () => {
       membership: user?.membershipLevel || 'EV Explorer',
       status: user?.status || 'Chưa cập nhật',
       verified: Boolean(user?.emailVerified),
-      joinedAt: user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Đang cập nhật',
+      joinedAt: user?.createdAt ? (formatIsoToDisplay(user.createdAt, false) || new Date(user.createdAt).toLocaleDateString('vi-VN')) : 'Đang cập nhật',
     };
   }, [user]);
 
@@ -150,7 +152,7 @@ const ProfilePage = () => {
                     <div>
                       <span>Ngày sinh</span>
                       <strong>
-                        {user?.dateOfBirth ? new Date(user.dateOfBirth).toLocaleDateString() : 'Chưa cập nhật'}
+                        {user?.dateOfBirth ? (formatIsoToDisplay(user.dateOfBirth, false) || new Date(user.dateOfBirth).toLocaleDateString('vi-VN')) : 'Chưa cập nhật'}
                       </strong>
                     </div>
                   </div>
@@ -180,22 +182,54 @@ const ProfilePage = () => {
                 </article>
 
                 <article className="profile-settings__section">
-                  <header>
-                    <h2>Tài liệu &amp; giấy tờ</h2>
-                    <p>Các tài liệu được dùng để xác minh danh tính và quyền lái xe của bạn.</p>
+                  <header className="profile-settings__section-head">
+                    <div>
+                      <h2>Tài liệu &amp; giấy tờ định danh</h2>
+                      <p>Không bắt buộc khi đăng ký — chỉ cần cung cấp khi làm hợp đồng thuê xe tự lái (lưu tại đây để tự động dùng lại cho các lần thuê sau).</p>
+                    </div>
+                    <Link to="/profile/edit" className="btn btn-outline-primary btn-sm">
+                      {user?.personalIdImage && user?.licenseImage ? 'Cập nhật giấy tờ' : 'Tải lên CCCD & GPLX'}
+                    </Link>
                   </header>
-                  <div className="profile-settings__grid profile-settings__grid--documents">
-                    <div>
-                      <span>CMND/CCCD</span>
-                      <strong>{user?.personalIdImage ? 'Đã tải lên' : 'Chưa cung cấp'}</strong>
+                  <div className="profile-settings__documents-grid">
+                    <div className="profile-settings__doc-card">
+                      <div className="profile-settings__doc-head">
+                        <span>CMND / CCCD</span>
+                        <strong className={user?.personalIdImage ? 'is-positive' : 'is-warning'}>
+                          {user?.personalIdImage ? '✓ Đã tải lên' : 'Chưa cung cấp'}
+                        </strong>
+                      </div>
+                      {resolveMediaUrl(user?.personalIdImage) ? (
+                        <img
+                          src={resolveMediaUrl(user.personalIdImage)}
+                          alt="Ảnh CCCD / CMND"
+                          className="profile-settings__doc-preview"
+                        />
+                      ) : (
+                        <div className="profile-settings__doc-empty">
+                          Chưa có ảnh CCCD. Hãy bấm “Tải lên CCCD &amp; GPLX” để hoàn thiện hồ sơ.
+                        </div>
+                      )}
                     </div>
-                    <div>
-                      <span>Giấy phép lái xe</span>
-                      <strong>{user?.licenseImage ? 'Đã tải lên' : 'Chưa cung cấp'}</strong>
-                    </div>
-                    <div>
-                      <span>Phương thức thanh toán</span>
-                      <strong>{user?.defaultPaymentMethod || 'Chưa lưu'}</strong>
+
+                    <div className="profile-settings__doc-card">
+                      <div className="profile-settings__doc-head">
+                        <span>Giấy phép lái xe (GPLX)</span>
+                        <strong className={user?.licenseImage ? 'is-positive' : 'is-warning'}>
+                          {user?.licenseImage ? '✓ Đã tải lên' : 'Chưa cung cấp'}
+                        </strong>
+                      </div>
+                      {resolveMediaUrl(user?.licenseImage) ? (
+                        <img
+                          src={resolveMediaUrl(user.licenseImage)}
+                          alt="Ảnh Giấy phép lái xe"
+                          className="profile-settings__doc-preview"
+                        />
+                      ) : (
+                        <div className="profile-settings__doc-empty">
+                          Chưa có ảnh Bằng lái xe ô tô. Hãy tải lên để nhận xe nhanh hơn tại trạm.
+                        </div>
+                      )}
                     </div>
                   </div>
                 </article>
