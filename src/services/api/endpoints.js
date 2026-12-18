@@ -171,4 +171,13 @@ export const ENDPOINTS = {
   CREATE_COMPLAINT: '/complaints',
   GET_USER_COMPLAINTS: '/complaints/user',
   GET_COMPLAINT: (id) => `/complaints/${id}`,
+
+  // Traffic Fines (Phạt nguội)
+  STAFF_TRAFFIC_FINES: '/staff/traffic-fines',
+  STAFF_TRAFFIC_FINES_LOOKUP: '/staff/traffic-fines/lookup',
+  STAFF_TRAFFIC_FINE_STATUS: (id) => `/staff/traffic-fines/${id}/status`,
+  MY_TRAFFIC_FINES: '/traffic-fines/my',
+  MY_TRAFFIC_FINES_SUMMARY: '/traffic-fines/my/summary',
+  TRAFFIC_FINE_MARK_READ: (id) => `/traffic-fines/${id}/read`,
+  TRAFFIC_FINE_PAY: (id) => `/traffic-fines/${id}/pay`,
 };

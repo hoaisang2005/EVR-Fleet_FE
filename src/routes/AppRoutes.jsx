@@ -78,6 +78,8 @@ import AdminContractDetailsPage from '@pages/admin/Contracts/AdminContractDetail
 import UtilizationReportPage from '@pages/admin/Reports/UtilizationReportPage';
 import PeakHoursAnalysisPage from '@pages/admin/Reports/PeakHoursAnalysisPage';
 import DemandForecastPage from '@pages/admin/Reports/DemandForecastPage';
+import StaffTrafficFinesPage from '@pages/staff/TrafficFines/StaffTrafficFinesPage';
+import CustomerTrafficFinesPage from '@pages/customer/TrafficFines/CustomerTrafficFinesPage';
 
 const AppRoutes = () => {
   return (
@@ -103,6 +105,14 @@ const AppRoutes = () => {
             element={
               <ProtectedRoute requiredRole={USER_ROLES.CUSTOMER}>
                 <CustomerDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/traffic-fines"
+            element={
+              <ProtectedRoute requiredRole={USER_ROLES.CUSTOMER}>
+                <CustomerTrafficFinesPage />
               </ProtectedRoute>
             }
           />
@@ -332,6 +342,14 @@ const AppRoutes = () => {
             element={
               <ProtectedRoute requiredRole={USER_ROLES.STAFF}>
                 <VehicleLifecyclePage portal="staff" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/staff/traffic-fines"
+            element={
+              <ProtectedRoute requiredRole={USER_ROLES.STAFF}>
+                <StaffTrafficFinesPage />
               </ProtectedRoute>
             }
           />

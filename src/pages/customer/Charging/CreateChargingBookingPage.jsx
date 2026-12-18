@@ -44,8 +44,12 @@ const CreateChargingBookingPage = () => {
   const [loadingInit, setLoadingInit] = useState(true);
   const [loadingPorts, setLoadingPorts] = useState(false);
 
+  const [vehicleSource, setVehicleSource] = useState('RENTED'); // 'RENTED' | 'EXTERNAL'
+
   const [formData, setFormData] = useState({
     contractId: '',
+    externalPlate: '',
+    externalBatteryCapacityKwh: '60',
     stationId: searchParams.get('stationId') || '',
     portId: searchParams.get('portId') || '',
     currentBatteryPercent: '35',
@@ -83,6 +87,9 @@ const CreateChargingBookingPage = () => {
         setEligibility(eligData || null);
 
         const eligible = eligData?.eligibleVehicles || [];
+        if (eligible.length === 0) {
+          setVehicleSource('EXTERNAL');
+        }
         setFormData((prev) => {
           const next = { ...prev };
           if (!next.contractId && eligible.length > 0) {
@@ -131,13 +138,15 @@ const CreateChargingBookingPage = () => {
   }, [formData.stationId]);
 
   const compatiblePorts = useMemo(() => {
-    if (!selectedVehicle) return portRows;
+    if (vehicleSource === 'EXTERNAL' || !selectedVehicle) {
+      return portRows.map((row) => ({ ...row, compatible: true }));
+    }
     const supported = selectedVehicle.supportedConnectorTypes || [];
     return portRows.map((row) => ({
       ...row,
       compatible: supported.length === 0 || supported.includes(row.port?.connectorType),
     }));
-  }, [portRows, selectedVehicle]);
+  }, [portRows, selectedVehicle, vehicleSource]);
 
   const selectedPortRow = useMemo(
     () => compatiblePorts.find((r) => String(r.port?.portId) === String(formData.portId)) || null,
@@ -146,8 +155,9 @@ const CreateChargingBookingPage = () => {
 
   // Trigger live charging time & cost estimation when inputs are valid
   const runEstimate = useCallback(
-    async (contractId, portId, curBat, tgtBat, reqDur) => {
-      if (!user?.userId || !contractId || !portId || curBat === '' || tgtBat === '') {
+    async (source, contractId, extBatCap, portId, curBat, tgtBat, reqDur) => {
+      const isExt = source === 'EXTERNAL';
+      if (!user?.userId || (!isExt && !contractId) || !portId || curBat === '' || tgtBat === '') {
         setEstimation(null);
         setEstimateError(null);
         return;
@@ -156,7 +166,9 @@ const CreateChargingBookingPage = () => {
       setEstimateError(null);
       try {
         const res = await bookingService.estimateCharging(user.userId, {
-          contractId: Number(contractId),
+          ...(isExt
+            ? { externalVehicle: true, externalBatteryCapacityKwh: Number(extBatCap || 60) }
+            : { contractId: Number(contractId) }),
           portId: Number(portId),
           currentBatteryPercent: Number(curBat),
           targetBatteryPercent: Number(tgtBat),
@@ -184,7 +196,9 @@ const CreateChargingBookingPage = () => {
   useEffect(() => {
     const timer = setTimeout(() => {
       runEstimate(
+        vehicleSource,
         formData.contractId,
+        formData.externalBatteryCapacityKwh,
         formData.portId,
         formData.currentBatteryPercent,
         formData.targetBatteryPercent,
@@ -193,7 +207,9 @@ const CreateChargingBookingPage = () => {
     }, 250);
     return () => clearTimeout(timer);
   }, [
+    vehicleSource,
     formData.contractId,
+    formData.externalBatteryCapacityKwh,
     formData.portId,
     formData.currentBatteryPercent,
     formData.targetBatteryPercent,
@@ -247,17 +263,29 @@ const CreateChargingBookingPage = () => {
       return;
     }
 
+    if (vehicleSource === 'EXTERNAL' && !formData.externalPlate.trim()) {
+      setError('Vui lòng nhập biển số xe điện cá nhân để đăng ký trạm sạc.');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const res = await bookingService.createChargingRegistration(user.userId, {
-        contractId: Number(formData.contractId),
+      const payload = {
+        ...(vehicleSource === 'EXTERNAL'
+          ? {
+              externalVehicle: true,
+              vehiclePlate: formData.externalPlate.trim().toUpperCase(),
+              externalBatteryCapacityKwh: Number(formData.externalBatteryCapacityKwh || 60),
+            }
+          : { contractId: Number(formData.contractId) }),
         portId: Number(formData.portId),
         currentBatteryPercent: Number(formData.currentBatteryPercent),
         targetBatteryPercent: Number(formData.targetBatteryPercent),
         startTime: formData.startTime,
         durationMinutes: Number(formData.durationMinutes || estimation.recommendedDurationMinutes),
         notes: formData.notes.trim() || null,
-      });
+      };
+      const res = await bookingService.createChargingRegistration(user.userId, payload);
       setPendingBooking(res.booking);
       setSuccess(
         `Đã giữ slot tạm ${res.holdMinutes || 5} phút cho mã đăng ký ${res.booking?.registrationCode}. Vui lòng hoàn tất thanh toán mô phỏng bên dưới để xác nhận chính thức!`
@@ -340,10 +368,11 @@ const CreateChargingBookingPage = () => {
             )}
 
             {hasNoContract && (
-              <div className="evr-charging-banner evr-charging-banner--warn">
-                <strong>Chưa có hợp đồng thuê xe đang hiệu lực (ACTIVE):</strong> Bạn chỉ có thể đăng ký trạm sạc cho xe thuộc hợp đồng thuê đang hiệu lực.{' '}
+              <div className="evr-charging-banner evr-charging-banner--info">
+                <strong>Bạn chưa có hợp đồng thuê xe đang hiệu lực (ACTIVE):</strong> Hệ thống đã tự động chuyển sang chế độ{' '}
+                <strong>Xe điện ngoài hợp đồng (xe cá nhân)</strong> để bạn vẫn có thể đặt lịch trạm sạc ngay! Hoặc{' '}
                 <Link to="/contracts/create" style={{ fontWeight: 700, textDecoration: 'underline' }}>
-                  Thuê xe ngay tại đây →
+                  Thuê xe EVR tại đây →
                 </Link>
               </div>
             )}
@@ -436,26 +465,86 @@ const CreateChargingBookingPage = () => {
                   <div className="evr-charging-card__head">
                     <h2>Thông tin đăng ký trạm sạc</h2>
                   </div>
+
+                  {/* Mode Switcher: Rented EV vs External Personal EV */}
+                  <div className="d-flex flex-wrap gap-2 mb-3">
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${vehicleSource === 'RENTED' ? 'btn-primary' : 'btn-outline-secondary'}`}
+                      disabled={hasNoContract}
+                      onClick={() => {
+                        setVehicleSource('RENTED');
+                        setFormData((prev) => ({ ...prev, durationMinutes: '' }));
+                      }}
+                    >
+                      🚗 Xe từ hợp đồng thuê ACTIVE
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${vehicleSource === 'EXTERNAL' ? 'btn-primary' : 'btn-outline-secondary'}`}
+                      onClick={() => {
+                        setVehicleSource('EXTERNAL');
+                        setFormData((prev) => ({ ...prev, durationMinutes: '' }));
+                      }}
+                    >
+                      ⚡ Xe điện ngoài hợp đồng (xe cá nhân)
+                    </button>
+                  </div>
+
                   <div className="evr-charging-form-grid">
-                    {/* Step 2 & 4: Vehicle + Station side-by-side */}
-                    <div className="evr-charging-field">
-                      <label htmlFor="contractId">1. Xe từ hợp đồng thuê ACTIVE *</label>
-                      <select
-                        id="contractId"
-                        name="contractId"
-                        value={formData.contractId}
-                        onChange={handleFieldChange}
-                        required
-                        disabled={hasNoContract || isRestricted}
-                      >
-                        <option value="">-- Chọn xe đang thuê --</option>
-                        {(eligibility?.eligibleVehicles || []).map((v) => (
-                          <option key={v.contractId} value={v.contractId}>
-                            HĐ #{v.contractId} • {v.modelName} ({v.plateNumber})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                    {/* Step 1 & 2: Vehicle (Rented or External) + Station side-by-side */}
+                    {vehicleSource === 'RENTED' ? (
+                      <div className="evr-charging-field">
+                        <label htmlFor="contractId">1. Xe từ hợp đồng thuê ACTIVE *</label>
+                        <select
+                          id="contractId"
+                          name="contractId"
+                          value={formData.contractId}
+                          onChange={handleFieldChange}
+                          required
+                          disabled={hasNoContract || isRestricted}
+                        >
+                          <option value="">-- Chọn xe đang thuê --</option>
+                          {(eligibility?.eligibleVehicles || []).map((v) => (
+                            <option key={v.contractId} value={v.contractId}>
+                              HĐ #{v.contractId} • {v.modelName} ({v.plateNumber})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="evr-charging-field">
+                          <label htmlFor="externalPlate">1a. Biển số xe điện cá nhân *</label>
+                          <input
+                            id="externalPlate"
+                            name="externalPlate"
+                            type="text"
+                            placeholder="VD: 43A-88999"
+                            value={formData.externalPlate}
+                            onChange={handleFieldChange}
+                            required
+                            disabled={isRestricted}
+                          />
+                        </div>
+                        <div className="evr-charging-field">
+                          <label htmlFor="externalBatteryCapacityKwh">1b. Dung lượng pin xe (để ước tính thời gian sạc)</label>
+                          <select
+                            id="externalBatteryCapacityKwh"
+                            name="externalBatteryCapacityKwh"
+                            value={formData.externalBatteryCapacityKwh}
+                            onChange={handleFieldChange}
+                            disabled={isRestricted}
+                          >
+                            <option value="42">42 kWh (VF 5 / VF e34 / xe cỡ nhỏ)</option>
+                            <option value="60">60 kWh (VF 6 / xe điện phổ thông)</option>
+                            <option value="75">75 kWh (VF 7 / SUV cỡ trung)</option>
+                            <option value="88">88 kWh (VF 8 / SUV cỡ lớn)</option>
+                            <option value="123">123 kWh (VF 9 / pin dung lượng cao)</option>
+                          </select>
+                        </div>
+                      </>
+                    )}
 
                     <div className="evr-charging-field">
                       <label htmlFor="stationId">2. Chọn trạm sạc *</label>
@@ -617,7 +706,15 @@ const CreateChargingBookingPage = () => {
                     <button
                       type="submit"
                       className="btn btn-primary"
-                      disabled={submitting || estimating || !estimation || isRestricted || hasNoContract || hasActiveReg}
+                      disabled={
+                        submitting ||
+                        estimating ||
+                        !estimation ||
+                        isRestricted ||
+                        (vehicleSource === 'RENTED' && hasNoContract) ||
+                        (vehicleSource === 'EXTERNAL' && !formData.externalPlate.trim()) ||
+                        hasActiveReg
+                      }
                     >
                       {submitting ? 'Đang giữ slot tạm...' : 'Giữ slot 5 phút & Tiếp tục thanh toán'}
                     </button>

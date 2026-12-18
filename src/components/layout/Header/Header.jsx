@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
 import { USER_ROLES } from '@utils/constants';
+import { trafficFineService } from '@services/trafficFine.service';
 import LogoutModal from '@components/common/LogoutModal/LogoutModal';
 
 import './Header.css';
@@ -14,7 +15,28 @@ const Header = () => {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [pendingFinesCount, setPendingFinesCount] = useState(0);
   const userMenuRef = useRef(null);
+
+  useEffect(() => {
+    const isCustomer = isAuthenticated && (user?.role || '').toUpperCase() === USER_ROLES.CUSTOMER.toUpperCase();
+    if (!isCustomer) {
+      setPendingFinesCount(0);
+      return undefined;
+    }
+    let active = true;
+    trafficFineService
+      .getMySummary()
+      .then((res) => {
+        if (active && res && typeof res.pendingCount === 'number') {
+          setPendingFinesCount(res.pendingCount);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated, user?.role, location.pathname]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -93,6 +115,7 @@ const Header = () => {
           { path: '/staff/dashboard', label: 'Dashboard' },
           { path: '/staff/contracts/check-in', label: 'Giao xe' },
           { path: '/staff/contracts/return', label: 'Trả xe' },
+          { path: '/staff/traffic-fines', label: 'Phạt nguội' },
           { path: '/staff/bookings', label: 'Trạm sạc' },
           { path: '/staff/maintenance', label: 'Bảo trì' },
         ];
@@ -101,15 +124,15 @@ const Header = () => {
           { path: '/', label: 'Trang chủ' },
           { path: '/contracts/create', label: 'Thuê xe' },
           { path: '/contracts/history', label: 'Hợp đồng' },
+          { path: '/traffic-fines', label: 'Phạt nguội', badge: pendingFinesCount },
           { path: '/bookings/create', label: 'Đặt trạm sạc' },
           { path: '/bookings/history', label: 'Lịch sạc' },
           { path: '/stations', label: 'Trạm' },
-          { path: '/vehicles/search', label: 'Tìm xe' },
         ];
       default:
         return [{ path: '/', label: 'Trang chủ' }];
     }
-  }, [isAuthenticated, user]);
+  }, [isAuthenticated, user, pendingFinesCount]);
 
   return (
     <header className={`app-navbar ${isScrolled ? 'app-navbar--scrolled' : ''}`}>
@@ -143,7 +166,14 @@ const Header = () => {
                 to={item.path}
                 className={`app-navbar__link ${isActive ? 'is-active' : ''}`}
               >
-                <span>{item.label}</span>
+                <span className="d-inline-flex align-items-center gap-1">
+                  <span>{item.label}</span>
+                  {item.badge > 0 && (
+                    <span className="badge rounded-pill bg-danger" style={{ fontSize: '0.7rem' }}>
+                      {item.badge}
+                    </span>
+                  )}
+                </span>
                 <span className="app-navbar__link-highlight" />
               </Link>
             );
