@@ -32,6 +32,7 @@ const AdminSidebar = ({ collapsed }) => {
           { path: '/admin/staff', label: 'Nhân sự', icon: 'users' },
           { path: '/admin/users', label: 'Khách hàng', icon: 'user-check' },
           { path: '/admin/complaints', label: 'Khiếu nại', icon: 'message-square' },
+          { path: '/admin/refunds', label: 'Hoàn tiền cho user', icon: 'zap' },
         ],
       },
       {

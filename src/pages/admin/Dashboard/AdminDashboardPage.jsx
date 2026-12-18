@@ -16,6 +16,9 @@ const DEFAULT_SUMMARY = {
   totalUsers: 0,
   totalBookings: 0,
   totalRevenue: 0,
+  heldDeposits: 0,
+  totalRefunded: 0,
+  pendingRefundRequests: 0,
 };
 
 const AdminDashboardPage = () => {
@@ -70,6 +73,20 @@ const AdminDashboardPage = () => {
         icon: '📅',
         variant: 'purple',
       },
+      {
+        title: 'Tiền cọc đang giữ',
+        value: `${Number(summary.heldDeposits || 0).toLocaleString('vi-VN')} ₫`,
+        detail: 'Cọc thuê xe & cọc giữ trụ sạc',
+        icon: '🔒',
+        variant: 'teal',
+      },
+      {
+        title: 'Đã hoàn tiền cho user',
+        value: `${Number(summary.totalRefunded || 0).toLocaleString('vi-VN')} ₫`,
+        detail: `Yêu cầu chờ duyệt: ${summary.pendingRefundRequests || 0}`,
+        icon: '↩️',
+        variant: 'primary',
+      },
     ],
     [summary]
   );
@@ -102,6 +119,13 @@ const AdminDashboardPage = () => {
       icon: '👥',
       to: '/admin/users',
       variant: 'link-indigo',
+    },
+    {
+      title: 'Hoàn tiền cho người dùng',
+      description: 'Duyệt yêu cầu hoàn tiền từ khách hàng & nhập số tiền hoàn.',
+      icon: '↩️',
+      to: '/admin/refunds',
+      variant: 'link-blue',
     },
   ];
 

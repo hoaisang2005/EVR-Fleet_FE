@@ -8,6 +8,7 @@ import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
 import ContractDocument from '@components/common/ContractDocument/ContractDocument';
+import RefundRequestBox from '@components/common/RefundRequestBox';
 import { getVehicleImage as getModelImage } from '@utils/vehicleImage';
 
 import './BookingDetailsPage.css';
@@ -394,6 +395,11 @@ const BookingDetailsPage = () => {
                     </button>
                   </>
                 )}
+                <RefundRequestBox
+                  userId={user?.userId}
+                  targetType="CONTRACT"
+                  targetId={contract.contractId}
+                />
                 <Link to="/contracts/history" className="btn btn-outline-secondary w-100">
                   Quay lại danh sách
                 </Link>

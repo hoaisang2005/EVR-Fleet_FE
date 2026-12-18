@@ -7,6 +7,7 @@ import { vehicleLifecycleService } from '@services/vehicleLifecycle.service';
 import LoadingSpinner from '@components/common/LoadingSpinner';
 import ErrorMessage from '@components/common/ErrorMessage';
 import SuccessMessage from '@components/common/SuccessMessage';
+import RefundRequestBox from '@components/common/RefundRequestBox';
 import {
   BOOKING_STATUS_LABELS,
   CHARGER_TYPE_LABELS,
@@ -711,6 +712,12 @@ const ChargingBookingDetailsPage = () => {
                         )}
                       </>
                     )}
+                    <RefundRequestBox
+                      userId={user?.userId}
+                      targetType="BOOKING"
+                      targetId={booking.bookingId}
+                      onSubmitted={loadDetail}
+                    />
                     <Link to="/bookings/history" className="btn btn-outline-secondary w-100">
                       Quay lại lịch sử sạc
                     </Link>

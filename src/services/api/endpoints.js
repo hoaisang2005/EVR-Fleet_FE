@@ -171,4 +171,11 @@ export const ENDPOINTS = {
   CREATE_COMPLAINT: '/complaints',
   GET_USER_COMPLAINTS: '/complaints/user',
   GET_COMPLAINT: (id) => `/complaints/${id}`,
+
+  // Refund Requests (Customer -> Admin)
+  CREATE_REFUND_REQUEST: '/refund-requests',
+  GET_MY_REFUND_REQUESTS: '/refund-requests/my',
+  GET_ADMIN_REFUND_REQUESTS: '/admin/refund-requests',
+  APPROVE_REFUND_REQUEST: (id) => `/admin/refund-requests/${id}/approve`,
+  REJECT_REFUND_REQUEST: (id) => `/admin/refund-requests/${id}/reject`,
 };
