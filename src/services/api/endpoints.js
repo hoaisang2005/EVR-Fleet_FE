@@ -161,6 +161,8 @@ export const ENDPOINTS = {
   LIFECYCLE_VEHICLE_HISTORY: (vehicleId) => `/staff/lifecycle/vehicles/${vehicleId}/history`,
   LIFECYCLE_CUSTOMER_HISTORY: (customerId) => `/staff/lifecycle/customers/${customerId}/history`,
   LIFECYCLE_SEARCH: '/staff/lifecycle/search',
+  LIFECYCLE_DISPATCHES: '/staff/lifecycle/dispatches',
+  LIFECYCLE_DISPATCH_VEHICLE: (vehicleId) => `/staff/lifecycle/vehicles/${vehicleId}/dispatch`,
 
   // Feedback
   CREATE_FEEDBACK: '/feedback',

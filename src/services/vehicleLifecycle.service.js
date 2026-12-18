@@ -89,6 +89,16 @@ export const vehicleLifecycleService = {
     return apiClient.put(ENDPOINTS.LIFECYCLE_COMPLETE_MAINTENANCE(maintenanceId), payload, { params });
   },
 
+  getDispatchHistory: async (vehicleId = null) => {
+    const params = vehicleId ? { vehicleId } : {};
+    return apiClient.get(ENDPOINTS.LIFECYCLE_DISPATCHES, { params });
+  },
+
+  dispatchVehicle: async (vehicleId, payload, staffId = null) => {
+    const params = staffId ? { staffId } : {};
+    return apiClient.post(ENDPOINTS.LIFECYCLE_DISPATCH_VEHICLE(vehicleId), payload, { params });
+  },
+
   getVehicleHistory: async (vehicleId) => {
     return apiClient.get(ENDPOINTS.LIFECYCLE_VEHICLE_HISTORY(vehicleId));
   },

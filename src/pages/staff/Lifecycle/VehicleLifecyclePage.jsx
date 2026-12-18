@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
 import { vehicleLifecycleService } from '@services/vehicleLifecycle.service';
 import { bookingService } from '@services/booking.service';
+import { stationService } from '@services/station.service';
 import StaffLayout from '@components/layout/StaffLayout/StaffLayout';
 import AdminLayout from '@components/layout/AdminLayout/AdminLayout';
 import LoadingSpinner from '@components/common/LoadingSpinner';
@@ -120,6 +121,10 @@ const VehicleLifecyclePage = ({ portal = 'staff' }) => {
   const [vehicles, setVehicles] = useState([]);
   const [damages, setDamages] = useState([]);
   const [maintenanceOverview, setMaintenanceOverview] = useState(null);
+  const [stations, setStations] = useState([]);
+  const [dispatches, setDispatches] = useState([]);
+  const [dispatchForm, setDispatchForm] = useState({ vehicleId: '', toStationId: '', reason: '' });
+  const [dispatchFilterVehicleId, setDispatchFilterVehicleId] = useState('');
 
   // Selected vehicle modal / forms
   const [editingBaseline, setEditingBaseline] = useState(null);
@@ -171,14 +176,18 @@ const VehicleLifecyclePage = ({ portal = 'staff' }) => {
     setLoading(true);
     setError(null);
     try {
-      const [vList, dList, mOverview] = await Promise.all([
+      const [vList, dList, mOverview, stList, dispList] = await Promise.all([
         vehicleLifecycleService.listVehicles(actorId),
         vehicleLifecycleService.searchDamages({}),
         vehicleLifecycleService.getMaintenanceOverview(actorId),
+        stationService.getStations().catch(() => []),
+        vehicleLifecycleService.getDispatchHistory().catch(() => []),
       ]);
       setVehicles(Array.isArray(vList) ? vList : []);
       setDamages(Array.isArray(dList) ? dList : []);
       setMaintenanceOverview(mOverview || null);
+      setStations(Array.isArray(stList) ? stList : []);
+      setDispatches(Array.isArray(dispList) ? dispList : []);
     } catch (err) {
       setError(err.response?.data?.message || 'Không thể tải dữ liệu tình trạng và vòng đời xe.');
     } finally {
@@ -189,6 +198,36 @@ const VehicleLifecyclePage = ({ portal = 'staff' }) => {
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+
+  const handleSubmitDispatch = async (e) => {
+    e.preventDefault();
+    if (!dispatchForm.vehicleId || !dispatchForm.toStationId) {
+      setError('Vui lòng chọn xe và trạm đích để điều phối.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      const created = await vehicleLifecycleService.dispatchVehicle(
+        Number(dispatchForm.vehicleId),
+        {
+          toStationId: Number(dispatchForm.toStationId),
+          reason: dispatchForm.reason.trim() || 'Điều phối cân bằng đội xe giữa các trạm',
+        },
+        actorId
+      );
+      setSuccess(
+        `Đã điều phối xe ${created.plateNumber} từ ${created.fromStationName} sang ${created.toStationName} và lưu lịch sử điều phối!`
+      );
+      setDispatchForm({ vehicleId: '', toStationId: '', reason: '' });
+      await loadAll();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Không thể điều phối xe sang trạm mới.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleUploadMediaFiles = async (fileList) => {
     if (!fileList || fileList.length === 0) return { photos: [], videos: [] };
@@ -542,6 +581,13 @@ const VehicleLifecyclePage = ({ portal = 'staff' }) => {
             onClick={() => setActiveTab('history')}
           >
             4. Lịch sử Xe &amp; Khách hàng / Tra cứu
+          </button>
+          <button
+            type="button"
+            className={`vl-tab ${activeTab === 'dispatches' ? 'is-active' : ''}`}
+            onClick={() => setActiveTab('dispatches')}
+          >
+            5. Điều phối &amp; Lịch sử điều phối ({dispatches.length})
           </button>
         </nav>
 
@@ -1341,6 +1387,23 @@ const VehicleLifecyclePage = ({ portal = 'staff' }) => {
                         ))}
                       </div>
                     </div>
+
+                    <div className="mt-3 pt-3 border-top">
+                      <h5>Lịch sử điều phối giữa các trạm ({vehicleHistory.dispatchHistory?.length || 0})</h5>
+                      {(vehicleHistory.dispatchHistory || []).length === 0 ? (
+                        <p className="small text-muted mb-0">Xe chưa có lượt điều phối nào giữa các trạm.</p>
+                      ) : (
+                        <ul className="small mb-0">
+                          {vehicleHistory.dispatchHistory.map((dp) => (
+                            <li key={dp.dispatchId}>
+                              <strong>{formatDt(dp.dispatchedAt)}</strong>: {dp.fromStationName} →{' '}
+                              <strong>{dp.toStationName}</strong> ({dp.reason || 'Điều phối trạm'}) — Bởi:{' '}
+                              {dp.dispatchedByName}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
                   </div>
                 )}
 
@@ -1388,6 +1451,159 @@ const VehicleLifecyclePage = ({ portal = 'staff' }) => {
                     )}
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* TAB 5: VEHICLE INTER-STATION DISPATCH & DISPATCH HISTORY */}
+            {activeTab === 'dispatches' && (
+              <div className="vl-section">
+                <div className="vl-card mb-4">
+                  <div className="vl-card__head">
+                    <div>
+                      <h3 className="mb-1">Điều phối xe giữa các trạm</h3>
+                      <small className="text-muted">
+                        Chuyển xe (không ở trạng thái đang thuê) sang chi nhánh khác và tự động lưu vết vào lịch sử điều phối trọn đời.
+                      </small>
+                    </div>
+                  </div>
+
+                  <form onSubmit={handleSubmitDispatch}>
+                    <div className="row g-3">
+                      <div className="col-md-4">
+                        <label className="form-label fw-semibold">Chọn xe cần điều phối *</label>
+                        <select
+                          className="form-select"
+                          value={dispatchForm.vehicleId}
+                          onChange={(e) => setDispatchForm((p) => ({ ...p, vehicleId: e.target.value, toStationId: '' }))}
+                          required
+                        >
+                          <option value="">-- Chọn xe --</option>
+                          {vehicles.map((v) => (
+                            <option
+                              key={v.vehicleId}
+                              value={v.vehicleId}
+                              disabled={v.operationalStatus === 'RENTED'}
+                            >
+                              {v.plateNumber} · {v.modelName} — {v.stationName} ({OP_STATUS_LABELS[v.operationalStatus]?.label || v.operationalStatus})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="col-md-4">
+                        <label className="form-label fw-semibold">Trạm đích *</label>
+                        <select
+                          className="form-select"
+                          value={dispatchForm.toStationId}
+                          onChange={(e) => setDispatchForm((p) => ({ ...p, toStationId: e.target.value }))}
+                          required
+                          disabled={!dispatchForm.vehicleId}
+                        >
+                          <option value="">-- Chọn trạm đích --</option>
+                          {stations
+                            .filter((st) => {
+                              const sel = vehicles.find((v) => String(v.vehicleId) === String(dispatchForm.vehicleId));
+                              return !sel || String(st.stationId) !== String(sel.stationId);
+                            })
+                            .map((st) => (
+                              <option key={st.stationId} value={st.stationId}>
+                                {st.name}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+
+                      <div className="col-md-4">
+                        <label className="form-label fw-semibold">Lý do điều phối</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="VD: Cân bằng nhu cầu cao điểm"
+                          value={dispatchForm.reason}
+                          onChange={(e) => setDispatchForm((p) => ({ ...p, reason: e.target.value }))}
+                        />
+                        <div className="d-flex flex-wrap gap-1 mt-2">
+                          {['Cân bằng nhu cầu cao điểm', 'Bổ sung xe sau bảo dưỡng', 'Hỗ trợ chi nhánh thiếu xe'].map((r) => (
+                            <button
+                              key={r}
+                              type="button"
+                              className="btn btn-sm btn-outline-secondary"
+                              onClick={() => setDispatchForm((p) => ({ ...p, reason: r }))}
+                            >
+                              {r}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="col-12 d-flex justify-content-end">
+                        <button type="submit" className="btn btn-primary px-4" disabled={busy}>
+                          {busy ? 'Đang điều phối...' : 'Xác nhận điều phối xe'}
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+
+                <div className="vl-card">
+                  <div className="vl-card__head">
+                    <div>
+                      <h3 className="mb-0">Lịch sử điều phối giữa các trạm ({dispatches.length})</h3>
+                    </div>
+                    <div style={{ minWidth: '240px' }}>
+                      <select
+                        className="form-select form-select-sm"
+                        value={dispatchFilterVehicleId}
+                        onChange={(e) => setDispatchFilterVehicleId(e.target.value)}
+                      >
+                        <option value="">Tất cả xe</option>
+                        {vehicles.map((v) => (
+                          <option key={v.vehicleId} value={v.vehicleId}>
+                            {v.plateNumber} — {v.modelName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {dispatches.filter((d) => !dispatchFilterVehicleId || String(d.vehicleId) === String(dispatchFilterVehicleId)).length === 0 ? (
+                    <p className="text-muted text-center py-4 mb-0">Chưa có lịch sử điều phối nào.</p>
+                  ) : (
+                    <div className="table-responsive">
+                      <table className="table table-hover align-middle mb-0">
+                        <thead className="table-light">
+                          <tr>
+                            <th>Thời gian</th>
+                            <th>Xe / Biển số</th>
+                            <th>Trạm nguồn → Trạm đích</th>
+                            <th>Người thực hiện</th>
+                            <th>Lý do điều phối</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {dispatches
+                            .filter((d) => !dispatchFilterVehicleId || String(d.vehicleId) === String(dispatchFilterVehicleId))
+                            .map((dp) => (
+                              <tr key={dp.dispatchId}>
+                                <td className="small">{formatDt(dp.dispatchedAt)}</td>
+                                <td>
+                                  <div className="fw-bold">{dp.plateNumber}</div>
+                                  <small className="text-muted">{dp.vehicleName}</small>
+                                </td>
+                                <td>
+                                  <span className="badge bg-light text-dark border">{dp.fromStationName}</span>
+                                  <span className="mx-2 fw-bold text-primary">→</span>
+                                  <span className="badge bg-primary">{dp.toStationName}</span>
+                                </td>
+                                <td>{dp.dispatchedByName || 'Quản trị viên'}</td>
+                                <td>{dp.reason || '—'}</td>
+                              </tr>
+                            ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </>
