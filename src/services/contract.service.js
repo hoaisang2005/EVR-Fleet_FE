@@ -63,8 +63,8 @@ export const contractService = {
     });
   },
 
-  settleContract: async (id, userId, paymentMethod = 'E_WALLET') => {
-    return apiClient.post(ENDPOINTS.SETTLE_CONTRACT(id), { paymentMethod }, {
+  settleContract: async (id, userId, paymentMethod = 'E_WALLET', applyDeposit = true) => {
+    return apiClient.post(ENDPOINTS.SETTLE_CONTRACT(id), { paymentMethod, applyDeposit }, {
       params: { userId },
     });
   },
