@@ -15,8 +15,9 @@ const PAYMENT_METHODS = [
 ];
 
 const DEPOSIT_STATUS_LABELS = {
-  HELD: 'Đang giữ cọc (sẽ hoàn lại 100% khi hoàn tất)',
+  HELD: 'Đang giữ cọc (có thể đối trừ trực tiếp vào hóa đơn)',
   REFUNDED: 'Đã hoàn cọc 100%',
+  FULLY_DEDUCTED: 'Đã đối trừ vào hóa đơn thuê xe',
   FORFEITED: 'Đã khấu trừ vào chi phí phát sinh',
 };
 
@@ -28,6 +29,7 @@ const SettlementPage = () => {
   const [depositPayment, setDepositPayment] = useState(null);
   const [settled, setSettled] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('VNPAY');
+  const [applyDeposit, setApplyDeposit] = useState(true);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState(null);
@@ -61,12 +63,16 @@ const SettlementPage = () => {
     setProcessing(true);
 
     try {
-      const result = await contractService.settleContract(id, user.userId, paymentMethod);
+      const result = await contractService.settleContract(id, user.userId, paymentMethod, applyDeposit);
       setSettled(true);
       setSuccess(
         result?.alreadySettled
           ? 'Hợp đồng này đã được thanh toán đủ trước đó!'
-          : 'Tất toán hợp đồng thành công! Đang chuyển về lịch sử hợp đồng...'
+          : `Tất toán hợp đồng thành công! ${
+              Number(result?.depositApplied || 0) > 0
+                ? `Đã đối trừ ${Number(result.depositApplied).toLocaleString('vi-VN')} ₫ tiền cọc, thanh toán phần còn lại ${Number(result?.remainingDue || 0).toLocaleString('vi-VN')} ₫.`
+                : ''
+            } Đang chuyển về lịch sử hợp đồng...`
       );
       setTimeout(() => {
         navigate('/contracts/history');
@@ -80,6 +86,14 @@ const SettlementPage = () => {
 
   const totalRental = Number(contract?.totalPrice || 0);
   const depositAmount = Number(depositPayment?.amount || 0);
+  const canApplyDeposit = Boolean(depositPayment && depositPayment.status === 'HELD' && depositAmount > 0);
+  const depositDeducted =
+    depositPayment?.status === 'FULLY_DEDUCTED'
+      ? Math.min(totalRental, depositAmount)
+      : canApplyDeposit && applyDeposit
+      ? Math.min(totalRental, depositAmount)
+      : 0;
+  const remainingPayable = Math.max(0, totalRental - depositDeducted);
 
   return (
     <CustomerLayout>
@@ -127,10 +141,34 @@ const SettlementPage = () => {
                         <span className="text-muted">
                           Tiền cọc (30% — {DEPOSIT_STATUS_LABELS[depositPayment.status] || depositPayment.status})
                         </span>
-                        <strong className="text-success">{depositAmount.toLocaleString('vi-VN')} ₫</strong>
+                        <strong className="text-success">
+                          {depositDeducted > 0 ? `- ${depositDeducted.toLocaleString('vi-VN')} ₫` : `${depositAmount.toLocaleString('vi-VN')} ₫`}
+                        </strong>
                       </div>
                     )}
+                    <div className="list-group-item d-flex justify-content-between px-0 bg-light rounded px-3 mt-2">
+                      <span className="fw-bold text-dark">Số tiền còn lại cần thanh toán</span>
+                      <strong style={{ fontSize: '1.25rem', color: '#0f766e' }}>
+                        {remainingPayable.toLocaleString('vi-VN')} ₫
+                      </strong>
+                    </div>
                   </div>
+
+                  {!settled && canApplyDeposit && (
+                    <div className="form-check mb-4 p-3 rounded border" style={{ background: '#f0fdf4' }}>
+                      <input
+                        id="apply-deposit-checkbox"
+                        type="checkbox"
+                        className="form-check-input ms-0 me-2"
+                        checked={applyDeposit}
+                        onChange={(e) => setApplyDeposit(e.target.checked)}
+                        disabled={processing}
+                      />
+                      <label htmlFor="apply-deposit-checkbox" className="form-check-label fw-semibold text-success">
+                        Đối trừ trực tiếp tiền cọc 30% ({depositAmount.toLocaleString('vi-VN')} ₫) vào hóa đơn thuê xe (chỉ thanh toán phần còn lại)
+                      </label>
+                    </div>
+                  )}
 
                   {settled ? (
                     <div className="alert alert-success mb-4" role="status">
@@ -171,7 +209,7 @@ const SettlementPage = () => {
                         onClick={handleSettle}
                         disabled={processing}
                       >
-                        {processing ? <LoadingSpinner size="sm" /> : 'Xác nhận thanh toán & Tất toán'}
+                        {processing ? <LoadingSpinner size="sm" /> : `Xác nhận thanh toán (${remainingPayable.toLocaleString('vi-VN')} ₫)`}
                       </button>
                     )}
                     <button

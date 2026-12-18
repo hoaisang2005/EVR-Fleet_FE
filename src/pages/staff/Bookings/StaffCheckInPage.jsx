@@ -170,10 +170,21 @@ const StaffCheckInPage = () => {
 
         {!loading && booking ? (
           <>
+            {booking.status === 'PENDING' && booking.startTime && new Date() < new Date(booking.startTime) && (
+              <div className="alert alert-warning border-0 shadow-sm mb-3" role="alert">
+                <strong>⏳ Chưa đến thời gian nhận xe theo hợp đồng:</strong> Hợp đồng bắt đầu lúc{' '}
+                <strong>{new Date(booking.startTime).toLocaleString('vi-VN')}</strong>. Nhân viên không được kích hoạt hoặc bàn giao xe trước giờ hẹn.
+              </div>
+            )}
             <div className="staff-checkin__actions">
               {booking.status === 'PENDING' && (
                 <>
-                  <button type="button" className="btn btn-primary" onClick={handleCheckIn} disabled={processing || denying}>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={handleCheckIn}
+                    disabled={processing || denying || (booking.startTime && new Date() < new Date(booking.startTime))}
+                  >
                     {processing ? <LoadingSpinner size="sm" /> : 'Kích hoạt hợp đồng & Giao xe'}
                   </button>
                   <button

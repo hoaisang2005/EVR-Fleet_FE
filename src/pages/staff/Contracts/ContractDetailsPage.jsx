@@ -254,8 +254,18 @@ const ContractDetailsPage = () => {
                         />
                       </div>
                     </div>
+                    {contract?.startTime && new Date() < new Date(contract.startTime) && (
+                      <div className="alert alert-warning border-0 mb-3" role="alert">
+                        <strong>⏳ Chưa đến thời gian nhận xe theo hợp đồng:</strong> Hợp đồng bắt đầu lúc{' '}
+                        <strong>{formatDate(contract.startTime)}</strong>. Nhân viên không được ký kích hoạt hoặc bàn giao xe trước giờ hẹn.
+                      </div>
+                    )}
                     <div className="mt-3">
-                      <button type="submit" className="btn btn-primary" disabled={signing}>
+                      <button
+                        type="submit"
+                        className="btn btn-primary"
+                        disabled={signing || (contract?.startTime && new Date() < new Date(contract.startTime))}
+                      >
                         {signing ? <LoadingSpinner size="sm" /> : 'Xác nhận ký, lưu ảnh & Kích hoạt giao xe'}
                       </button>
                     </div>
@@ -278,7 +288,17 @@ const ContractDetailsPage = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
                 <h2 style={{ margin: 0 }}>Biên bản bàn giao xe</h2>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                  <button type="button" className="btn btn-sm btn-primary" onClick={() => goToCreateHandover('PRE_RENTAL')}>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    disabled={Boolean(contract?.startTime && new Date() < new Date(contract.startTime))}
+                    title={
+                      contract?.startTime && new Date() < new Date(contract.startTime)
+                        ? 'Chưa đến giờ nhận xe theo hợp đồng'
+                        : undefined
+                    }
+                    onClick={() => goToCreateHandover('PRE_RENTAL')}
+                  >
                     + Biên bản giao xe (Pre-Rental)
                   </button>
                   <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => goToCreateHandover('POST_RENTAL')}>

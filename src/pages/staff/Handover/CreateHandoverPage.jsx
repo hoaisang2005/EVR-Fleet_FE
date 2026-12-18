@@ -118,10 +118,24 @@ const CreateHandoverPage = () => {
     setPhotos(files);
   };
 
+  const selectedContract = contracts.find((c) => String(c.contractId) === String(formData.contractId)) || null;
+  const isBeforeStartTime = Boolean(
+    formData.reportType === 'PRE_RENTAL' &&
+      selectedContract?.startTime &&
+      new Date() < new Date(selectedContract.startTime)
+  );
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError(null);
     setSuccess(null);
+
+    if (isBeforeStartTime) {
+      setError(
+        `Chưa đến thời gian nhận xe theo hợp đồng (bắt đầu lúc ${new Date(selectedContract.startTime).toLocaleString('vi-VN')}). Nhân viên không được bàn giao xe trước giờ hẹn.`
+      );
+      return;
+    }
 
     const batteryVal = Number(formData.battery);
     if (Number.isNaN(batteryVal) || batteryVal < 0 || batteryVal > 100) {
@@ -193,6 +207,7 @@ const CreateHandoverPage = () => {
                       <option key={c.contractId} value={c.contractId}>
                         Hợp đồng #{c.contractId} – {c.vehicle?.plateNumber || 'Chưa có biển số'} –{' '}
                         {c.user?.name || 'Khách hàng'}
+                        {c.startTime ? ` (Nhận: ${new Date(c.startTime).toLocaleString('vi-VN')})` : ''}
                       </option>
                     ))
                   ) : (
@@ -268,8 +283,19 @@ const CreateHandoverPage = () => {
               </div>
             </div>
 
+            {isBeforeStartTime && (
+              <div className="alert alert-warning border-0 mt-3 mb-0" role="alert">
+                <strong>⏳ Chưa đến thời gian nhận xe theo hợp đồng:</strong> Hợp đồng #{selectedContract.contractId} bắt đầu lúc{' '}
+                <strong>{new Date(selectedContract.startTime).toLocaleString('vi-VN')}</strong>. Nhân viên không được lập biên bản bàn giao xe (Pre-Rental) trước giờ hẹn.
+              </div>
+            )}
+
             <div className="staff-handover__actions">
-              <button type="submit" className="btn btn-primary" disabled={submitting || contracts.length === 0}>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={submitting || contracts.length === 0 || isBeforeStartTime}
+              >
                 {submitting ? <LoadingSpinner size="sm" /> : 'Lưu biên bản bàn giao'}
               </button>
               <button type="button" className="btn btn-outline-secondary" onClick={() => navigate(-1)}>

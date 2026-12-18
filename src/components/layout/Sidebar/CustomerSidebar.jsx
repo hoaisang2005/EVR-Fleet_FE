@@ -1,22 +1,40 @@
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { trafficFineService } from '@services/trafficFine.service';
 
 import './CustomerSidebar.css';
 
 const CustomerSidebar = ({ collapsed }) => {
   const location = useLocation();
+  const [pendingFinesCount, setPendingFinesCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    trafficFineService
+      .getMySummary()
+      .then((res) => {
+        if (active && res && typeof res.pendingCount === 'number') {
+          setPendingFinesCount(res.pendingCount);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [location.pathname]);
 
   const menu = useMemo(
     () => [
       { path: '/dashboard', label: 'Tổng quan', icon: 'compass' },
       { path: '/contracts/create', label: 'Thuê xe (Hợp đồng)', icon: 'car' },
       { path: '/contracts/history', label: 'Hợp đồng của tôi', icon: 'calendar' },
+      { path: '/traffic-fines', label: 'Phạt nguội', icon: 'calendar', badge: pendingFinesCount },
       { path: '/bookings/create', label: 'Đặt trạm sạc', icon: 'car' },
       { path: '/bookings/history', label: 'Lịch sử sạc', icon: 'calendar' },
       { path: '/dashboard/analytics', label: 'Analytics', icon: 'pie-chart' },
       { path: '/profile', label: 'Hồ sơ', icon: 'user' },
     ],
-    []
+    [pendingFinesCount]
   );
 
   const isActive = (path) => location.pathname === path || location.pathname.startsWith(`${path}/`);
@@ -42,7 +60,14 @@ const CustomerSidebar = ({ collapsed }) => {
                     title={collapsed ? item.label : undefined}
                   >
                     <span className="customer-sidebar__icon">{getIcon(item.icon)}</span>
-                    {!collapsed && <span>{item.label}</span>}
+                    {!collapsed && (
+                      <span className="d-flex align-items-center justify-content-between flex-grow-1 gap-2">
+                        <span>{item.label}</span>
+                        {item.badge > 0 && (
+                          <span className="badge rounded-pill bg-danger">{item.badge}</span>
+                        )}
+                      </span>
+                    )}
                   </Link>
                 </li>
               );
