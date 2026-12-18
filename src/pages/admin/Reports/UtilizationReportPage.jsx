@@ -78,7 +78,10 @@ const UtilizationReportPage = () => {
       },
       {
         title: 'Tỉ lệ sử dụng',
-        value: report.utilizationRate ? `${report.utilizationRate}%` : '0%',
+        value:
+          report.utilizationRate != null && !Number.isNaN(Number(report.utilizationRate))
+            ? `${Number(report.utilizationRate).toFixed(2)}%`
+            : '0.00%',
         detail: 'Trong khoảng thời gian gần nhất',
         variant: 'teal',
       },

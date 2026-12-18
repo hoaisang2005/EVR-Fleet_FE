@@ -7,6 +7,14 @@ import ErrorMessage from '@components/common/ErrorMessage';
 
 import './AdminReportsPage.css';
 
+const formatHourRange = (hourValue) => {
+  const hour = Number(hourValue);
+  if (Number.isNaN(hour)) return null;
+  const start = String(hour).padStart(2, '0');
+  const end = String((hour + 1) % 24).padStart(2, '0');
+  return `${start}:00 - ${end}:00`;
+};
+
 const PeakHoursAnalysisPage = () => {
   const [analysis, setAnalysis] = useState(null);
   const [stations, setStations] = useState([]);
@@ -15,26 +23,10 @@ const PeakHoursAnalysisPage = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const bootstrap = async () => {
-      try {
-        const data = await stationService.getStations();
-        setStations(Array.isArray(data) ? data : []);
-      } catch {
-        setError('Không thể tải danh sách trạm.');
-      }
-
-      try {
-        const peakData = await adminService.getPeakHoursAnalysis(null);
-        setAnalysis(peakData || null);
-      } catch {
-        setError((prev) => prev ?? 'Không thể tải báo cáo khung giờ cao điểm.');
-        setAnalysis(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    bootstrap();
+    stationService
+      .getStations()
+      .then((data) => setStations(Array.isArray(data) ? data : []))
+      .catch(() => setError('Không thể tải danh sách trạm.'));
   }, []);
 
   useEffect(() => {
@@ -54,30 +46,54 @@ const PeakHoursAnalysisPage = () => {
       }
     };
 
-    if (stationId !== '') {
-      fetchAnalysis();
-    }
+    fetchAnalysis();
   }, [stationId]);
 
   const handleStationChange = (event) => {
     setStationId(event.target.value);
   };
 
+  const hourlyBreakdown = useMemo(() => {
+    if (Array.isArray(analysis?.hourlyBreakdown) && analysis.hourlyBreakdown.length > 0) {
+      return analysis.hourlyBreakdown;
+    }
+    const dist = analysis?.hourlyDistribution;
+    if (!dist || typeof dist !== 'object') return [];
+    const entries = Object.entries(dist)
+      .map(([hourKey, count]) => ({ hour: Number(hourKey), bookings: Number(count || 0) }))
+      .filter((item) => !Number.isNaN(item.hour))
+      .sort((a, b) => a.hour - b.hour);
+    const total = entries.reduce((sum, item) => sum + item.bookings, 0);
+    return entries.map((item) => ({
+      hour: item.hour,
+      timeRange: formatHourRange(item.hour),
+      bookings: item.bookings,
+      percentage: total > 0 ? Number(((item.bookings * 100) / total).toFixed(1)) : 0,
+    }));
+  }, [analysis]);
+
   const summaryCards = useMemo(() => {
     if (!analysis) {
       return [];
     }
+    const peakHourLabel =
+      analysis.peakHours ||
+      (analysis.peakHour && analysis.peakHour !== 'N/A' ? formatHourRange(analysis.peakHour) : null) ||
+      'Chưa có dữ liệu';
+
     return [
       {
         title: 'Khung giờ cao điểm',
-        value: analysis.peakHours || 'Đang cập nhật',
+        value: peakHourLabel,
         detail: 'Khoảng thời gian có nhu cầu cao nhất',
         variant: 'primary',
       },
       {
-        title: 'Ngày cao điểm',
-        value: analysis.peakDays || 'Đang cập nhật',
-        detail: 'Ngày trong tuần có tần suất thuê cao',
+        title: analysis.peakDays ? 'Ngày cao điểm' : 'Tổng lượt đặt',
+        value: analysis.peakDays || analysis.totalBookings || 0,
+        detail: analysis.peakDays
+          ? 'Ngày trong tuần có tần suất thuê cao'
+          : `${analysis.totalContracts ?? 0} hợp đồng thuê • ${analysis.totalChargingBookings ?? 0} lịch sạc`,
         variant: 'teal',
       },
     ];
@@ -128,7 +144,7 @@ const PeakHoursAnalysisPage = () => {
               ))}
             </section>
 
-            {analysis.hourlyBreakdown?.length ? (
+            {hourlyBreakdown.length ? (
               <section className="admin-report-panel">
                 <header>
                   <h2>Phân bổ theo khung giờ</h2>
@@ -144,7 +160,7 @@ const PeakHoursAnalysisPage = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {analysis.hourlyBreakdown.map((row, index) => (
+                      {hourlyBreakdown.map((row, index) => (
                         <tr key={index}>
                           <td>{row.timeRange}</td>
                           <td>{row.bookings}</td>
